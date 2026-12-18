@@ -143,6 +143,35 @@ def main():
     cols = ["all", "residential", "nonresidential", "civil"]
     write("cost_index_monthly.csv", ["month"] + cols, [[m] + [cm[m].get(c, "") for c in cols] for m in sorted(cm)])
 
+    # 6) 주택건설 인허가실적 (국토교통부, 연간, 호 → 천 호)
+    hp = collections.defaultdict(dict)
+    for x in fetch("116", "DT_MLTM_626", "Y", "2016", END, objL1="ALL", objL2="ALL", objL3="13102871093C.0001"):
+        k = {("총계", "총계"): "total", ("공공부문", "소계"): "public", ("민간부문", "소계"): "private"}.get((x["C1_NM"].strip(), x["C2_NM"].strip()))
+        if k and num(x):
+            hp[x["PRD_DE"]][k] = round(float(x["DT"]) / 1000, 1)
+    write("housing_permits.csv", ["year", "total", "public", "private"],
+          [[y, hp[y].get("total", ""), hp[y].get("public", ""), hp[y].get("private", "")] for y in sorted(hp) if "total" in hp[y]])
+
+    # 7) 자본재형태별 건설투자 (한국은행 국민계정, 실질·연간, 십억원 → 조원)
+    P = "13102136263ACC_ITEM."
+    codes = {"10102": "total", "10103": "building", "1010310": "residential", "1010320": "nonresidential", "10104": "civil"}
+    iv = collections.defaultdict(dict)
+    for x in fetch("301", "DT_200Y130", "Y", "2018", END, itm="13103136263999",
+                   objL1="+".join(P + c for c in codes) + "+"):
+        k = codes.get(x["C1"].replace(P, ""))
+        if k and num(x):
+            iv[x["PRD_DE"]][k] = float(x["DT"]) / 1000
+    years = sorted(y for y in iv if "total" in iv[y])
+    rows = []
+    for i, y in enumerate(years):
+        if y < "2019":
+            continue
+        d = iv[y]
+        prev = iv.get(str(int(y) - 1), {}).get("total")
+        yoy = round((d["total"] / prev - 1) * 100, 1) if prev else ""
+        rows.append([y, round(d["total"], 1), yoy] + [round(d[c], 1) if c in d else "" for c in ["building", "residential", "nonresidential", "civil"]])
+    write("investment.csv", ["year", "total", "yoy", "building", "residential", "nonresidential", "civil"], rows)
+
 
 if __name__ == "__main__":
     main()

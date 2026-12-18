@@ -6,7 +6,8 @@ KOSIS 공식 통계로 건설수주·기성·건축허가·착공·공사비지�
 - `scripts/fetch_kosis.py`: KOSIS OpenAPI에서 자료를 받아 `data/*.csv`로 저장 (인증키는 `KOSIS_API_KEY` 환경변수)
 - `scripts/lead_lag.py`: 수주와 기성의 시차 상관·단순 회귀로 기성 증감률 추정
 - `scripts/build.py`: 자료와 `src/page.html`로 단독 실행 HTML `site/index.html`을 생성
-- `data/manual/`: KOSIS에 없는 자료(시공능력평가, 연구기관 전망, 건설투자, 주택 인허가). 새 발표가 나오면 이 CSV를 고치면 됩니다.
+- `data/manual/`: API가 없는 자료(시공능력평가 상위 10개사, 연구기관 전망). Claude 예약 작업이 매년 발표 시기(8월, 12월)에 찾아서 고쳐 올리고, 직접 고쳐도 됩니다.
+- 건설투자(한국은행 국민계정)와 주택 인허가(국토교통부)도 KOSIS에서 자동으로 받습니다.
 - `.github/workflows/update.yml`: 매월 3일·18일 자동 실행, 수동 실행도 가능
 
 ## 처음 설정
