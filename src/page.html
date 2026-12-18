@@ -1,0 +1,711 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cm { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.cm [hidden] { display: none !important; }
+.cm h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.cm .lede { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-xs); max-width: 72ch; line-height: 1.6; }
+.cm .meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+.cm .controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); align-items: flex-end; margin: 0 0 var(--cds-gap-lg); padding: var(--cds-pad-md) 0; border-top: 1px solid var(--color-border-line); border-bottom: 1px solid var(--color-border-line); }
+.cm .controls label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cm .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.cm .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.cm .kpi .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cm .kpi .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; white-space: nowrap; }
+.cm .kpi .val small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: 4px; }
+.cm .kpi .chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
+.cm .up { color: var(--color-ok); } .cm .down { color: var(--color-bad); }
+.cm .chg .up, .cm .chg .down { font-weight: var(--cds-font-weight-medium); }
+.cm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-xs); }
+.cm .h2sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.cm .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+.cm .card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; }
+.cm .card .sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
+.cm .src { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
+.cm .chart { position: relative; min-height: 260px; }
+.cm .chart.tall { min-height: 440px; }
+.cm .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.cm .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cm .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.cm .sw.line { height: 2px; width: 14px; border-radius: 1px; }
+.cm .sw.dashed { height: 0; width: 14px; border-top: 2px dashed; background: none !important; }
+.cm .sw.band { width: 14px; height: 8px; opacity: .25; }
+.cm .sw.muted { background: var(--cds-chart-muted); }
+.cm svg text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
+.cm svg .vlab { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.cm svg .grid line { stroke: var(--cds-chart-grid); }
+.cm svg .grid path, .cm svg .axis path { stroke: none; }
+.cm svg .zero { stroke: var(--cds-chart-reference); }
+.cm .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 8px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; }
+.cm .tip b { display: block; margin-bottom: 4px; color: var(--color-fg); }
+.cm .tip div { display: flex; gap: 12px; justify-content: space-between; color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; }
+.cm .tip div span:last-child { color: var(--color-fg); }
+.cm .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: var(--color-bg); border-left: 3px solid var(--color-warn); padding: var(--cds-pad-sm) var(--cds-pad-md); margin: var(--cds-gap-sm) 0 0; border-radius: 4px; line-height: 1.5; }
+.cm .tw { overflow-x: auto; }
+.cm table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.cm th, .cm td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); }
+.cm th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.cm td.num, .cm th.num { text-align: right; }
+.cm .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; }
+.cm .outlook-text { font-size: var(--cds-font-size-body); line-height: 1.6; margin: 0 0 var(--cds-gap-sm); }
+.cm details { margin-top: var(--cds-gap-xl); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cm details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+.cm details li { margin: 4px 0; line-height: 1.5; }
+</style>
+
+<div class="cm">
+  <h1 id="title">국내 건설시장 동향 대시보드</h1>
+  <p class="lede" id="takeaway"><b data-draw="ref-label">—</b> 누계 건설수주(<span data-draw="sel-label">—</span>)는 <b data-draw="t-orders" data-source="snap" data-field="cur" data-where="metric=orders">—</b>조원으로 전년 동기보다 <b data-draw="t-orders-yoy" data-source="snap" data-field="yoy" data-where="metric=orders">—</b>% 변했고, 실제 공사 실적인 건설기성은 <b data-draw="t-output-yoy" data-source="snap" data-field="yoy" data-where="metric=output">—</b>% 변했습니다.</p>
+  <p class="meta">KOSIS 월별 자료는 2026년 10월까지 반영 · 금액 단위 조원 · 아래에서 기간, 공종, 발주자를 고르면 모든 비교가 함께 바뀝니다</p>
+
+  <div class="controls" id="controls">
+    <label>기준 연도
+      <select class="dash-select" id="f-year" aria-label="기준 연도">
+        <option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option>
+      </select>
+    </label>
+    <label>누계 마지막 달
+      <select class="dash-select" id="f-month" aria-label="누계 마지막 달">
+        <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option><option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option><option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+      </select>
+    </label>
+    <label>공종
+      <select class="dash-select" id="f-work" aria-label="공종">
+        <option value="0">전체</option>
+        <optgroup label="건축">
+          <option value="1">건축 전체</option><option value="11">주택</option><option value="12">사무실 및 점포</option><option value="13">공장 및 창고</option><option value="14">관공서 등</option><option value="15">건축 기타</option>
+        </optgroup>
+        <optgroup label="토목">
+          <option value="2">토목 전체</option><option value="21">치산 및 치수</option><option value="22">농림 및 수산</option><option value="23">도로 및 교량</option><option value="24">항만 및 공항</option><option value="25">철도 및 궤도</option><option value="26">상하수도</option><option value="27">발전 및 통신</option><option value="28">토지조성</option><option value="29">댐</option><option value="2A">기계설치</option><option value="2B">조경공사</option><option value="2C">토목 기타</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>발주자
+      <select class="dash-select" id="f-owner" aria-label="발주자">
+        <option value="전체">전체</option><option value="공공">공공</option><option value="민간">민간</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="kpis" id="kpis">
+    <div class="card kpi" id="kpi-orders" data-embeddable>
+      <div class="lbl">건설수주 누계 (경상) · <span data-draw="sel-label">—</span></div>
+      <div class="val"><span data-draw="k-cur" data-metric="orders" class="dash-skeleton" data-source="snap" data-field="cur" data-where="metric=orders">—</span><small>조원</small></div>
+      <div class="chg">전년 동기 <span data-draw="k-prev" data-metric="orders" data-source="snap" data-field="prev" data-where="metric=orders">—</span> · <span data-draw="k-yoy" data-metric="orders" data-source="snap" data-field="yoy" data-where="metric=orders">—</span></div>
+    </div>
+    <div class="card kpi" id="kpi-output" data-embeddable>
+      <div class="lbl">건설기성 누계 (불변) · <span data-draw="output-basis">—</span></div>
+      <div class="val"><span data-draw="k-cur" data-metric="output" class="dash-skeleton" data-source="snap" data-field="cur" data-where="metric=output">—</span><small>조원</small></div>
+      <div class="chg">전년 동기 <span data-draw="k-prev" data-metric="output" data-source="snap" data-field="prev" data-where="metric=output">—</span> · <span data-draw="k-yoy" data-metric="output" data-source="snap" data-field="yoy" data-where="metric=output">—</span></div>
+    </div>
+    <div class="card kpi" id="kpi-permit" data-embeddable>
+      <div class="lbl">건축허가 면적 누계 · 전국</div>
+      <div class="val"><span data-draw="k-cur" data-metric="permit" class="dash-skeleton" data-source="snap" data-field="cur" data-where="metric=permit">—</span><small>만㎡</small></div>
+      <div class="chg">전년 동기 <span data-draw="k-prev" data-metric="permit" data-source="snap" data-field="prev" data-where="metric=permit">—</span> · <span data-draw="k-yoy" data-metric="permit" data-source="snap" data-field="yoy" data-where="metric=permit">—</span></div>
+    </div>
+    <div class="card kpi" id="kpi-start" data-embeddable>
+      <div class="lbl">건축착공 면적 누계 · 전국</div>
+      <div class="val"><span data-draw="k-cur" data-metric="start" class="dash-skeleton" data-source="snap" data-field="cur" data-where="metric=start">—</span><small>만㎡</small></div>
+      <div class="chg">전년 동기 <span data-draw="k-prev" data-metric="start" data-source="snap" data-field="prev" data-where="metric=start">—</span> · <span data-draw="k-yoy" data-metric="start" data-source="snap" data-field="yoy" data-where="metric=start">—</span></div>
+    </div>
+    <div class="card kpi" id="kpi-cost" data-embeddable>
+      <div class="lbl">건설공사비지수 · 기준 달 (2020=100)</div>
+      <div class="val"><span data-draw="k-cur" data-metric="cost" class="dash-skeleton" data-source="snap" data-field="cur" data-where="metric=cost">—</span></div>
+      <div class="chg">1년 전 <span data-draw="k-prev" data-metric="cost" data-source="snap" data-field="prev" data-where="metric=cost">—</span> · <span data-draw="k-yoy" data-metric="cost" data-source="snap" data-field="yoy" data-where="metric=cost">—</span></div>
+    </div>
+  </div>
+
+  <h2 id="sec-trend">시기별 추이</h2>
+  <p class="h2sub">계절 변동을 없애려고 최근 12개월 합계로 그렸습니다. 세로선이 선택한 기준 달입니다.</p>
+  <div class="card" id="card-trend" data-embeddable>
+    <h3>건설수주와 건설기성 (12개월 누계)</h3>
+    <p class="sub">조원 · 수주는 선택한 공종·발주자, 기성은 <span data-draw="output-basis">—</span> · 수주는 경상, 기성은 불변 금액이라 크기보다 방향을 비교하세요</p>
+    <div class="legend"><span><i class="sw line" data-c="0"></i>건설수주</span><span><i class="sw line" data-c="1"></i>건설기성</span></div>
+    <div class="chart" data-draw="trend" data-source="orders_monthly output_monthly" data-label="건설수주와 건설기성 12개월 누계 선 차트"></div>
+    <p class="src">출처: 국가데이터처 「건설경기동향조사」 (KOSIS)</p>
+  </div>
+
+  <h2 id="sec-work">공종별 비교</h2>
+  <p class="h2sub">선택한 기간의 공종별 수주를 전년 같은 기간과 나란히 놓았습니다. 발주자 선택이 반영됩니다.</p>
+  <div class="card" id="card-work" data-embeddable>
+    <h3>공종별 건설수주 누계: <span data-draw="ref-label">—</span> vs 전년 동기</h3>
+    <p class="sub">조원 · 오른쪽 숫자는 전년 동기 대비 증감률</p>
+    <div class="legend"><span><i class="sw muted"></i>전년 동기</span><span><i class="sw" data-c="0"></i>선택 기간</span></div>
+    <div class="chart tall" data-draw="work" data-source="work_compare" data-label="공종별 건설수주 전년 동기 비교 가로 막대 차트"></div>
+    <p class="src">출처: 국가데이터처 「건설경기동향조사」 발주자/공종별 건설수주액 (KOSIS)</p>
+  </div>
+
+  <h2 id="sec-region">지역별 비교</h2>
+  <p class="h2sub">시도별로 선택 기간 누계를 전년 동기와 비교한 증감률입니다. 광주와 전남은 2026년 통합에 맞춰 합쳐서 봅니다.</p>
+  <div class="grid2">
+    <div class="card" id="card-region-orders" data-embeddable>
+      <h3>시도별 건설수주 증감률</h3>
+      <p class="sub">%, 전체 공종·발주자 기준 · 2025년 1월 이후 기준 달에서만 계산됩니다</p>
+      <div class="legend"><span><i class="sw" data-c="0"></i>증가</span><span><i class="sw" data-c="1"></i>감소</span></div>
+      <div class="chart tall" data-draw="region-orders" data-source="region_compare" data-label="시도별 건설수주 전년 동기 대비 증감률"></div>
+      <p class="src">출처: 국가데이터처 「건설경기동향조사」 공사지역별 건설수주액 (KOSIS)</p>
+    </div>
+    <div class="card" id="card-region-start" data-embeddable>
+      <h3>시도별 건축착공 면적 증감률</h3>
+      <p class="sub">%, 연면적 기준 · 2021년 1월 이후 기준 달에서 계산됩니다</p>
+      <div class="legend"><span><i class="sw" data-c="0"></i>증가</span><span><i class="sw" data-c="1"></i>감소</span></div>
+      <div class="chart tall" data-draw="region-start" data-source="region_compare" data-label="시도별 건축착공 면적 전년 동기 대비 증감률"></div>
+      <p class="src">출처: 국가데이터처·국토교통부 「건축허가·착공·준공통계」 (KOSIS)</p>
+    </div>
+  </div>
+
+  <h2 id="sec-company">회사별 비교</h2>
+  <p class="h2sub">회사별 공사 실적은 공개 통계가 없어, 국토교통부가 매년 공시하는 시공능력평가액(공사 실적·경영·기술·신인도를 합산)으로 비교합니다.</p>
+  <div class="card" id="card-company" data-embeddable>
+    <h3>시공능력평가 상위 10개사: 2025년 → 2026년</h3>
+    <p class="sub">조원 · 점 사이 선이 1년간 변화 · 오른쪽은 순위 변화</p>
+    <div class="legend"><span><i class="sw muted"></i>2025년</span><span><i class="sw" data-c="0"></i>2026년 증가</span><span><i class="sw" data-c="1"></i>2026년 감소</span></div>
+    <div class="chart" data-draw="company" data-source="companies" data-label="시공능력평가 상위 10개사 2025년과 2026년 비교"></div>
+    <p class="src">출처: 국토교통부 「건설업체 시공능력평가」 공시 (2025.7.31, 2026.7.30 뉴시스 보도 인용)</p>
+  </div>
+
+  <h2 id="sec-cost">공사비</h2>
+  <div class="card" id="card-cost" data-embeddable>
+    <h3>건설공사비지수 (2020 = 100)</h3>
+    <p class="sub">월별 · 세로선이 선택한 기준 달</p>
+    <div class="legend"><span><i class="sw line" data-c="0"></i>건설 전체</span><span><i class="sw line" data-c="1"></i>주거용 건물</span><span><i class="sw line" data-c="2"></i>비주거용 건물</span><span><i class="sw line" data-c="3"></i>토목</span></div>
+    <div class="chart" data-draw="cost" data-source="cost_index_monthly" data-label="건설공사비지수 월별 선 차트"></div>
+    <p class="src">출처: 한국건설기술연구원 「건설공사비지수」 (KOSIS)</p>
+  </div>
+
+  <h2 id="sec-outlook">앞으로의 동향</h2>
+  <p class="h2sub">수주·허가·착공은 실제 공사보다 먼저 움직이는 선행지표입니다. 선행지표의 최근 흐름과 과거 시차 관계로 앞으로의 공사량을 가늠합니다.</p>
+  <div class="grid2">
+    <div class="card" id="card-signals" data-embeddable>
+      <h3>선행지표 신호 (기준 달까지 최근 3개월, 전년 동기 대비)</h3>
+      <p class="sub">±3% 안은 보합 · 공사비는 오르면 부담 증가로 봅니다</p>
+      <div class="tw">
+        <table data-source="signals" data-row-key="indicator">
+          <thead><tr><th data-field="indicator">지표</th><th data-field="kind">구분</th><th class="num" data-field="yoy">증감률</th><th data-field="signal">신호</th></tr></thead>
+          <tbody data-draw="signals"></tbody>
+        </table>
+      </div>
+      <p class="src">출처: KOSIS (건설경기동향조사, 건축허가·착공통계, 건설공사비지수)</p>
+    </div>
+    <div class="card" id="card-forecasts" data-embeddable>
+      <h3>연구기관 전망</h3>
+      <p class="sub">증감률은 전년 대비 %, 금액은 조원</p>
+      <div class="tw">
+        <table data-source="forecasts" data-row-key="institution,indicator,target_year">
+          <thead><tr><th data-field="institution">기관</th><th data-field="indicator">지표</th><th data-field="target_year">연도</th><th class="num" data-field="value">금액</th><th class="num" data-field="yoy">증감률</th></tr></thead>
+          <tbody data-draw="forecasts"></tbody>
+        </table>
+      </div>
+      <p class="src">출처: 각 기관 전망 세미나 발표 (언론 보도 인용, 2026년 11–12월)</p>
+    </div>
+  </div>
+  <div class="card" id="card-outlook" data-embeddable style="margin-top: var(--cds-gap-md);">
+    <h3>수주가 기성으로 이어지는 시차와 기성 전망</h3>
+    <p class="outlook-text">과거 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 앞으로 12개월(2026년 11월–2027년 10월) 기성 증감률은 평균 <b data-draw="proj-near" data-source="proj_summary" data-field="avg" data-where="period=next12">—</b>%, 2028년은 평균 <b data-draw="proj-2028" data-source="proj_summary" data-field="avg" data-where="period=2028">—</b>%로 추정됩니다.</p>
+    <p class="sub">12개월 누계 기준 전년 동기 대비 % · 수주 선은 시차만큼 오른쪽으로 옮겨 그려, 두 선이 겹쳐 보이면 시차 관계가 맞는 것입니다</p>
+    <div class="legend"><span><i class="sw line" data-c="0"></i>건설기성 증감률 (실적)</span><span><i class="sw dashed" data-c="0"></i>건설기성 증감률 (추정)</span><span><i class="sw band" data-c="0"></i>추정 범위 (95%)</span><span><i class="sw line" data-c="1"></i>건설수주 증감률 (시차만큼 이동)</span></div>
+    <div class="chart" data-draw="outlook" data-source="lead_lag best_lag" data-label="수주와 기성 증감률 및 기성 전망 선 차트"></div>
+    <p class="note">추정은 수주 한 가지만 쓴 단순 회귀 결과로, 금리·정책·공사비 같은 다른 요인은 반영하지 않았습니다. 추정 범위가 넓으니 방향을 보는 참고용으로만 쓰세요. 계산 코드는 출처 패널의 "수주→기성 시차 분석"에서 볼 수 있습니다.</p>
+  </div>
+
+  <h2 id="sec-annual">연간 큰 흐름</h2>
+  <div class="grid2">
+    <div class="card" id="card-invest" data-embeddable>
+      <h3>공종별 건설투자 (2019–2025)</h3>
+      <p class="sub">실질, 2020년 연쇄가격 기준, 조원</p>
+      <div class="legend"><span><i class="sw line" data-c="0"></i>주거용 건물</span><span><i class="sw line" data-c="1"></i>비주거용 건물</span><span><i class="sw line" data-c="2"></i>토목</span></div>
+      <div class="chart" data-draw="invest" data-source="investment" data-label="공종별 건설투자 선 차트"></div>
+      <p class="src">출처: 한국은행 「국민계정」 (e-나라지표 재인용)</p>
+    </div>
+    <div class="card" id="card-housing" data-embeddable>
+      <h3>주택 인허가 실적 (2016–2025)</h3>
+      <p class="sub">천 호 · 막대 위 숫자는 합계</p>
+      <div class="legend"><span><i class="sw" data-c="2"></i>공공</span><span><i class="sw" data-c="3"></i>민간</span></div>
+      <div class="chart" data-draw="housing" data-source="housing_permits" data-label="주택 인허가 실적 누적 막대 차트"></div>
+      <p class="src">출처: 국토교통부 「주택건설실적통계」 (e-나라지표 재인용)</p>
+    </div>
+  </div>
+
+  <details id="notes">
+    <summary>용어와 자료 주의사항</summary>
+    <ul>
+      <li><b>건설수주</b>: 건설업체가 발주자와 맺은 공사 계약 금액. 앞으로의 공사량을 미리 보여주는 선행지표입니다.</li>
+      <li><b>건설기성</b>: 실제로 시공된 공사 실적. 지금 현장의 활동량을 보여줍니다. 기성 자료는 건축·토목 구분만 있어, 세부 공종을 고르면 그 공종이 속한 건축 또는 토목 전체로 비교합니다. 발주자 선택은 기성에 반영되지 않습니다.</li>
+      <li><b>건설공사비지수</b>: 공사에 드는 재료·노무·장비 비용의 변화를 2020년 = 100으로 나타낸 지수입니다.</li>
+      <li><b>시공능력평가액</b>: 국토교통부가 공사 실적, 경영 상태, 기술 능력, 신인도를 합쳐 매년 7월 공시하는 회사별 평가액입니다. 2025년 DL이앤씨 값은 보도의 표기 오류(11억2183억원)를 11조2183억원으로 고쳐 넣었습니다.</li>
+      <li>이 대시보드의 수주는 국가데이터처 「건설경기동향조사」 기준이라, 대한건설협회 「건설수주동향조사」(첫 버전에서 사용)보다 금액이 작습니다. 조사 대상 업체가 다르기 때문입니다.</li>
+      <li>2026년 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. 2026년 11월 이후를 고르면 가장 최근 달(10월)로 계산합니다.</li>
+      <li>원자료는 KOSIS OpenAPI로 2026년 12월 18일에 받은 파일입니다. 새 달 자료는 파일을 다시 받아 올려야 반영됩니다.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  const f1 = d3.format(',.1f'), f0 = d3.format(','), sg = d3.format('+.1f');
+  const col = (i) => dash.colors[i % dash.colors.length];
+  const WORK = { '0': '전체', '1': '건축 전체', '11': '주택', '12': '사무실 및 점포', '13': '공장 및 창고', '14': '관공서 등', '15': '건축 기타', '2': '토목 전체', '21': '치산 및 치수', '22': '농림 및 수산', '23': '도로 및 교량', '24': '항만 및 공항', '25': '철도 및 궤도', '26': '상하수도', '27': '발전 및 통신', '28': '토지조성', '29': '댐', '2A': '기계설치', '2B': '조경공사', '2C': '토목 기타' };
+  const LATEST = '2026-10';
+  function P() {
+    const p = dash.params() || {};
+    let y = +(p.ref_year || 2026), m = +(p.ref_month || 10);
+    let ref = y + '-' + String(m).padStart(2, '0');
+    if (ref > LATEST) { ref = LATEST; y = 2026; m = 10; }
+    return { y, m, ref, work: p.work || '0', owner: p.owner || '전체' };
+  }
+  function ytd(y, m) { const a = []; for (let i = 1; i <= m; i++) a.push(y + '-' + String(i).padStart(2, '0')); return a; }
+  function shift(ref, k) { let y = +ref.slice(0, 4), m = +ref.slice(5) + k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + String(m).padStart(2, '0'); }
+  function outField(work) { return work === '0' ? 'total' : (work[0] === '1' ? 'building' : 'civil'); }
+  const pct = (a, b) => (a != null && b ? Math.round((a / b - 1) * 1000) / 10 : null);
+  window.CM = { f1, f0, sg, col, WORK, P, ytd, shift, outField, pct };
+
+  document.querySelectorAll('.cm .sw[data-c]').forEach((s) => { s.style.background = col(+s.dataset.c); s.style.borderColor = col(+s.dataset.c); });
+
+  // controls
+  const ctl = { 'f-year': 'ref_year', 'f-month': 'ref_month', 'f-work': 'work', 'f-owner': 'owner' };
+  const defaults = { ref_year: '2026', ref_month: '10', work: '0', owner: '전체' };
+  Object.entries(ctl).forEach(([id, name]) => {
+    document.querySelectorAll('#' + id).forEach((sel) => {
+      sel.value = (dash.params() || {})[name] || defaults[name];
+      sel.addEventListener('change', () => dash.setParams({ [name]: sel.value }));
+    });
+  });
+
+  dash.calc('snap', {
+    title: '선택 기간 핵심 지표',
+    description: '선택한 기준 달까지의 올해 누계와 전년 동기 누계, 증감률(%). 공사비지수는 기준 달과 1년 전 달의 값',
+    inputs: ['orders_monthly', 'output_monthly', 'permit_start_monthly', 'cost_index_monthly'],
+    fn: (orders_monthly, output_monthly, permit_start_monthly, cost_index_monthly) => {
+      const p = window.CM.P();
+      const cur = new Set(window.CM.ytd(p.y, p.m)), prev = new Set(window.CM.ytd(p.y - 1, p.m));
+      const sumO = (S) => d3.sum(orders_monthly.filter((r) => r.owner === p.owner && r.work_code === p.work && S.has(r.month)), (r) => +r.value);
+      const fld = window.CM.outField(p.work);
+      const sumQ = (S) => d3.sum(output_monthly.filter((r) => S.has(r.month) && r[fld] !== null && r[fld] !== ''), (r) => +r[fld]);
+      const sumA = (S, f) => { const rs = permit_start_monthly.filter((r) => r.region === '전국' && S.has(r.month) && r[f] !== null && r[f] !== ''); return rs.length === S.size ? d3.sum(rs, (r) => +r[f]) : null; };
+      const ci = (m) => { const r = cost_index_monthly.find((x) => x.month === m); return r ? +r.all : null; };
+      const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+      const out = [];
+      const add = (metric, c, pv) => out.push({ metric, cur: r1(c), prev: r1(pv), yoy: window.CM.pct(c, pv) });
+      add('orders', sumO(cur) / 1e4, sumO(prev) / 1e4);
+      add('output', sumQ(cur) / 1e4, sumQ(prev) / 1e4);
+      const pa = sumA(cur, 'permit_area'), pb = sumA(prev, 'permit_area');
+      add('permit', pa == null ? null : pa / 10, pb == null ? null : pb / 10);
+      const sa = sumA(cur, 'start_area'), sb = sumA(prev, 'start_area');
+      add('start', sa == null ? null : sa / 10, sb == null ? null : sb / 10);
+      out.push({ metric: 'cost', cur: ci(p.ref), prev: ci(window.CM.shift(p.ref, -12)), yoy: window.CM.pct(ci(p.ref), ci(window.CM.shift(p.ref, -12))) });
+      return out;
+    }
+  });
+
+  dash.calc('work_compare', {
+    title: '공종별 수주 누계 비교',
+    description: '선택한 발주자의 공종별 건설수주 누계(조원)를 전년 동기와 비교',
+    inputs: ['orders_monthly'],
+    fn: (orders_monthly) => {
+      const p = window.CM.P();
+      const cur = new Set(window.CM.ytd(p.y, p.m)), prev = new Set(window.CM.ytd(p.y - 1, p.m));
+      const acc = {};
+      orders_monthly.forEach((r) => {
+        if (r.owner !== p.owner || r.work_code === '0') return;
+        const a = acc[r.work_code] || (acc[r.work_code] = { work_code: r.work_code, work: r.work, cur: 0, prev: 0 });
+        if (cur.has(r.month)) a.cur += +r.value;
+        if (prev.has(r.month)) a.prev += +r.value;
+      });
+      return Object.values(acc).map((a) => ({ work_code: a.work_code, work: a.work, group: a.work_code[0] === '1' ? '건축' : '토목', level: a.work_code.length === 1 ? 1 : 2, cur: Math.round(a.cur / 1e3) / 10, prev: Math.round(a.prev / 1e3) / 10, yoy: window.CM.pct(a.cur, a.prev) }));
+    }
+  });
+
+  dash.calc('region_compare', {
+    title: '시도별 누계 증감률',
+    description: '시도별 건설수주(전체)와 건축착공 면적의 선택 기간 누계를 전년 동기와 비교한 증감률(%)',
+    inputs: ['region_orders', 'permit_start_monthly'],
+    fn: (region_orders, permit_start_monthly) => {
+      const p = window.CM.P();
+      const cur = new Set(window.CM.ytd(p.y, p.m)), prev = new Set(window.CM.ytd(p.y - 1, p.m));
+      const acc = {};
+      const get = (r) => acc[r.region] || (acc[r.region] = { region: r.region, area: r.area, oc: 0, op: 0, on: 0, sc: 0, sp: 0, sn: 0 });
+      region_orders.forEach((r) => {
+        if (r.period_type !== 'month' || r.region === '전국') return;
+        const a = get(r);
+        if (cur.has(r.period)) { a.oc += +r.value; a.on++; }
+        if (prev.has(r.period)) { a.op += +r.value; a.on++; }
+      });
+      permit_start_monthly.forEach((r) => {
+        if (r.region === '전국' || r.start_area === null || r.start_area === '') return;
+        const a = get(r);
+        if (cur.has(r.month)) { a.sc += +r.start_area; a.sn++; }
+        if (prev.has(r.month)) { a.sp += +r.start_area; a.sn++; }
+      });
+      const need = 2 * p.m;
+      return Object.values(acc).map((a) => ({
+        region: a.region, area: a.area,
+        orders_cur: a.on >= need ? Math.round(a.oc / 1e3) / 10 : null,
+        orders_yoy: a.on >= need ? window.CM.pct(a.oc, a.op) : null,
+        start_yoy: a.sn >= need ? window.CM.pct(a.sc, a.sp) : null
+      }));
+    }
+  });
+
+  dash.calc('signals', {
+    title: '선행지표 신호',
+    description: '기준 달까지 최근 3개월 합계(공사비지수는 기준 달 값)를 1년 전과 비교한 증감률과 신호',
+    inputs: ['orders_monthly', 'output_monthly', 'permit_start_monthly', 'cost_index_monthly'],
+    fn: (orders_monthly, output_monthly, permit_start_monthly, cost_index_monthly) => {
+      const p = window.CM.P(), sh = window.CM.shift;
+      const last3 = new Set([p.ref, sh(p.ref, -1), sh(p.ref, -2)]);
+      const prev3 = new Set([sh(p.ref, -12), sh(p.ref, -13), sh(p.ref, -14)]);
+      const so = (S) => d3.sum(orders_monthly.filter((r) => r.owner === '전체' && r.work_code === '0' && S.has(r.month)), (r) => +r.value);
+      const sq = (S) => d3.sum(output_monthly.filter((r) => S.has(r.month)), (r) => +r.total);
+      const sa = (S, f) => d3.sum(permit_start_monthly.filter((r) => r.region === '전국' && S.has(r.month)), (r) => +r[f]);
+      const ci = (m) => { const r = cost_index_monthly.find((x) => x.month === m); return r ? +r.all : null; };
+      const sig = (v, invert) => (v == null ? '자료 없음' : Math.abs(v) < 3 ? '보합' : ((v > 0) !== !!invert ? '개선' : '악화'));
+      const rows = [
+        { indicator: '건설수주', kind: '선행', yoy: window.CM.pct(so(last3), so(prev3)) },
+        { indicator: '건축허가 면적', kind: '선행', yoy: window.CM.pct(sa(last3, 'permit_area'), sa(prev3, 'permit_area')) },
+        { indicator: '건축착공 면적', kind: '선행', yoy: window.CM.pct(sa(last3, 'start_area'), sa(prev3, 'start_area')) },
+        { indicator: '건설기성', kind: '동행', yoy: window.CM.pct(sq(last3), sq(prev3)) },
+        { indicator: '건설공사비지수', kind: '비용', yoy: window.CM.pct(ci(p.ref), ci(sh(p.ref, -12))), invert: true }
+      ];
+      return rows.map((r) => ({ indicator: r.indicator, kind: r.kind, yoy: r.yoy, signal: r.indicator === '건설공사비지수' ? (r.yoy == null ? '자료 없음' : Math.abs(r.yoy) < 3 ? '보합' : r.yoy > 0 ? '부담 증가' : '부담 완화') : sig(r.yoy) }));
+    }
+  });
+
+  dash.calc('best_lag', {
+    title: '수주→기성 최적 시차',
+    description: '수주 증감률과 기성 증감률의 상관이 가장 높은 시차(개월)',
+    inputs: ['lag_corr'],
+    fn: (lag_corr) => { const b = d3.greatest(lag_corr, (r) => +r.corr); return b ? [{ lag: +b.lag, corr: +b.corr }] : []; }
+  });
+
+  dash.calc('proj_summary', {
+    title: '기성 증감률 추정 요약',
+    description: '시차 회귀로 추정한 기성 증감률(12개월 누계 기준)의 구간 평균(%)',
+    inputs: ['lead_lag'],
+    fn: (lead_lag) => {
+      const pr = lead_lag.filter((r) => r.kind === 'projection');
+      const avg = (rs) => (rs.length ? Math.round(d3.mean(rs, (r) => +r.output_yoy) * 10) / 10 : null);
+      return [
+        { period: 'next12', avg: avg(pr.filter((r) => r.month >= '2026-11' && r.month <= '2027-10')) },
+        { period: '2028', avg: avg(pr.filter((r) => r.month.slice(0, 4) === '2028')) }
+      ];
+    }
+  });
+
+  // ---------- text drawings ----------
+  dash.draw('ref-label', (el) => { const p = P(); el.textContent = p.y + '년 ' + (p.m === 1 ? '1월' : '1–' + p.m + '월'); });
+  dash.draw('sel-label', (el) => { const p = P(); el.textContent = (p.work === '0' ? '전체 공종' : WORK[p.work]) + ', ' + (p.owner === '전체' ? '전체 발주자' : p.owner + ' 발주'); });
+  dash.draw('output-basis', (el) => { const p = P(); const f = outField(p.work); el.textContent = f === 'total' ? '전체 공종' : f === 'building' ? '건축 전체' : '토목 전체'; });
+  function snapVal(metric, field) {
+    const d = dash.data('snap');
+    if (d.status !== 'ok' || !d.data) return undefined;
+    const r = d.data.find((x) => x.metric === metric);
+    return r ? r[field] : undefined;
+  }
+  function plain(name, metric, field, fmt) {
+    dash.draw(name, (el) => {
+      const m = metric || el.dataset.metric;
+      const v = snapVal(m, field);
+      if (dash.data('snap').status !== 'loading') el.classList.remove('dash-skeleton');
+      el.textContent = v == null ? '—' : fmt(v);
+    });
+  }
+  plain('t-orders', 'orders', 'cur', f1);
+  plain('t-orders-yoy', 'orders', 'yoy', sg);
+  plain('t-output-yoy', 'output', 'yoy', sg);
+  plain('k-cur', null, 'cur', f1);
+  plain('k-prev', null, 'prev', f1);
+  dash.draw('k-yoy', (el) => {
+    const m = el.dataset.metric, v = snapVal(m, 'yoy');
+    el.textContent = v == null ? '—' : sg(v) + '%';
+    const good = m === 'cost' ? v < 0 : v > 0;
+    el.classList.toggle('up', v != null && v !== 0 && good);
+    el.classList.toggle('down', v != null && v !== 0 && !good);
+  });
+  function calcRow(src, i, field) { const d = dash.data(src); return d.status === 'ok' && d.data && d.data[i] ? d.data[i][field] : null; }
+  dash.draw('lag', (el) => { const v = calcRow('best_lag', 0, 'lag'); el.textContent = v == null ? '—' : v; });
+  dash.draw('lag-corr', (el) => { const v = calcRow('best_lag', 0, 'corr'); el.textContent = v == null ? '—' : d3.format('.2f')(v); });
+  dash.draw('proj-near', (el) => { const v = calcRow('proj_summary', 0, 'avg'); el.textContent = v == null ? '—' : sg(v); });
+  dash.draw('proj-2028', (el) => { const v = calcRow('proj_summary', 1, 'avg'); el.textContent = v == null ? '—' : sg(v); });
+
+  // ---------- tables ----------
+  dash.draw('signals', (tb) => {
+    const d = dash.data('signals');
+    tb.replaceChildren();
+    if (d.status !== 'ok' || !d.data) return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; tr.appendChild(c); return c; };
+      td(r.indicator); td(r.kind); td(r.yoy == null ? '—' : sg(r.yoy) + '%', 'num');
+      const c = td(''); const s = document.createElement('span'); s.className = 'tag'; s.textContent = r.signal;
+      if (r.signal === '개선' || r.signal === '부담 완화') s.classList.add('up');
+      if (r.signal === '악화' || r.signal === '부담 증가') s.classList.add('down');
+      c.appendChild(s);
+      tb.appendChild(tr);
+    });
+  });
+  dash.draw('forecasts', (tb) => {
+    const d = dash.data('forecasts');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; tr.appendChild(c); };
+      td(r.institution); td(r.indicator); td(r.target_year); td(r.value ? f1(+r.value) : '—', 'num'); td(r.yoy ? sg(+r.yoy) + '%' : '—', 'num');
+      tb.appendChild(tr);
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const { f1, f0, sg, col, P, shift } = window.CM;
+  const H = 260;
+  const ym = d3.utcParse('%Y-%m');
+  function frame(el, h) {
+    el.replaceChildren();
+    const w = Math.max(280, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', el.dataset.label || '');
+    const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+    return { svg, tip, w, h };
+  }
+  function showTip(tip, el, x, y, title, rows) {
+    tip.html('');
+    tip.append('b').text(title);
+    rows.forEach(([k, v]) => { const d = tip.append('div'); d.append('span').text(k); d.append('span').text(v); });
+    const tw = tip.node().offsetWidth, cw = el.clientWidth;
+    let left = x + 14; if (left + tw > cw) left = Math.max(0, x - tw - 14);
+    tip.style('left', left + 'px').style('top', Math.max(0, y - 12) + 'px').style('display', 'block');
+  }
+  function waitOrFail(el, srcs) {
+    for (const s of srcs) {
+      const st = dash.data(s).status;
+      if (st !== 'ok') {
+        el.replaceChildren();
+        const p = document.createElement('p'); p.className = 'sub';
+        p.textContent = st === 'error' ? '자료를 불러오지 못했습니다.' : '—';
+        el.appendChild(p); return true;
+      }
+    }
+    return false;
+  }
+  function textW(svg, strs) { const g = svg.append('g'); let m = 0; strs.forEach((s) => { m = Math.max(m, g.append('text').text(s).node().getComputedTextLength()); }); g.remove(); return m; }
+
+  // ---------- time-series lines ----------
+  // series: [{name, color, dashed, pts:[{x, y}]}], opts: {band:[{x,lo,hi}], bandColor, refX, yFmt, unit, zeroLine, endLabels}
+  function tsLines(el, series, opts) {
+    const { svg, tip, w, h } = frame(el, H);
+    const all = series.flatMap((s) => s.pts.map((p) => p.y)).concat(opts.band ? opts.band.flatMap((b) => [b.lo, b.hi]) : []).filter((v) => v != null && !isNaN(v));
+    if (!all.length) return;
+    let lo = d3.min(all), hi = d3.max(all);
+    if (opts.zeroBase) lo = Math.min(0, lo);
+    const padv = (hi - lo) * 0.08 || 1;
+    const y = d3.scaleLinear().domain([opts.zeroBase && lo >= 0 ? 0 : lo - padv, hi + padv]).nice();
+    const yFmt = opts.yFmt || f0;
+    const lw = textW(svg, y.ticks(5).map(yFmt)) + 10;
+    const endW = opts.endLabels && w > 460 ? textW(svg, series.map((s) => s.name)) + 12 : 12;
+    const m = { t: 12, r: endW, b: 24, l: lw };
+    y.range([h - m.b, m.t]);
+    const xs = series.flatMap((s) => s.pts.map((p) => p.x)).concat(opts.band ? opts.band.map((b) => b.x) : []);
+    const x = d3.scaleUtc().domain(d3.extent(xs)).range([m.l, w - m.r]);
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(yFmt));
+    const years = Math.max(1, Math.ceil(d3.utcYear.count(x.domain()[0], x.domain()[1]) / Math.max(1, Math.floor((w - m.l - m.r) / 60))));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(d3.utcYear.every(years)).tickSize(0).tickPadding(8).tickFormat(d3.utcFormat('%Y')));
+    if (opts.zeroLine && y.domain()[0] < 0) svg.append('line').attr('class', 'zero').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(0)).attr('y2', y(0));
+    if (opts.band && opts.band.length) {
+      svg.append('path').datum(opts.band).style('fill', opts.bandColor).style('fill-opacity', 0.18)
+        .attr('d', d3.area().x((d) => x(d.x)).y0((d) => y(d.lo)).y1((d) => y(d.hi)));
+    }
+    if (opts.refX && opts.refX >= x.domain()[0] && opts.refX <= x.domain()[1]) {
+      svg.append('line').attr('class', 'zero').attr('stroke-dasharray', '3 3').attr('x1', x(opts.refX)).attr('x2', x(opts.refX)).attr('y1', m.t).attr('y2', h - m.b);
+    }
+    series.forEach((s) => {
+      const pts = s.pts.filter((p) => p.y != null && !isNaN(p.y));
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 2).attr('stroke-dasharray', s.dashed ? '5 4' : null)
+        .attr('d', d3.line().x((d) => x(d.x)).y((d) => y(d.y)));
+    });
+    if (opts.endLabels && w > 460) {
+      const labs = series.map((s) => { const pts = s.pts.filter((p) => p.y != null); const l = pts[pts.length - 1]; return l ? { name: s.name, x: x(l.x), y: y(l.y) + 4 } : null; }).filter(Boolean).sort((a, b) => a.y - b.y);
+      for (let j = 1; j < labs.length; j++) if (labs[j].y - labs[j - 1].y < 14) labs[j].y = labs[j - 1].y + 14;
+      labs.forEach((l) => svg.append('text').attr('x', l.x + 6).attr('y', l.y).text(l.name));
+    }
+    const dots = series.map((s) => svg.append('circle').attr('r', 4).style('fill', s.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 2).style('display', 'none'));
+    const cross = svg.append('line').attr('class', 'zero').attr('y1', m.t).attr('y2', h - m.b).style('display', 'none');
+    const allX = Array.from(new Set(xs.map((d) => +d))).sort((a, b) => a - b);
+    svg.append('rect').attr('fill', 'transparent').attr('x', m.l).attr('width', w - m.l - m.r).attr('y', m.t).attr('height', h - m.t - m.b)
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const t = +x.invert(px);
+        const xv = allX[Math.max(0, Math.min(allX.length - 1, d3.bisectCenter(allX, t)))];
+        cross.attr('x1', x(xv)).attr('x2', x(xv)).style('display', null);
+        const rows = [];
+        series.forEach((s, i) => {
+          const pnt = s.pts.find((p) => +p.x === xv);
+          if (pnt && pnt.y != null) { dots[i].attr('cx', x(xv)).attr('cy', y(pnt.y)).style('display', null); rows.push([s.name, (opts.tipFmt || f1)(pnt.y) + (opts.unit || '')]); }
+          else dots[i].style('display', 'none');
+        });
+        if (opts.band) { const b = opts.band.find((q) => +q.x === xv); if (b) rows.push(['추정 범위', sg(b.lo) + ' ~ ' + sg(b.hi) + (opts.unit || '')]); }
+        const [ex, ey] = d3.pointer(ev, el);
+        showTip(tip, el, ex, ey, d3.utcFormat('%Y년 %-m월')(new Date(xv)), rows);
+      })
+      .on('pointerleave', () => { cross.style('display', 'none'); tip.style('display', 'none'); dots.forEach((d) => d.style('display', 'none')); });
+  }
+
+  // ---------- grouped horizontal bars (prev vs cur) ----------
+  function hGroup(el, rows) {
+    const rowH = 30, h = rows.length * rowH + 28;
+    const { svg, tip, w } = frame(el, h);
+    const lw = textW(svg, rows.map((r) => r.label)) + 12;
+    const rw = textW(svg, ['+000.0%', '신규']) + 12;
+    const m = { t: 4, r: rw, b: 24, l: lw };
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.a, r.b)) || 1]).nice().range([m.l, w - m.r]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.t, h - m.b]).padding(0.18);
+    const yi = d3.scaleBand().domain(['a', 'b']).range([0, y.bandwidth()]).padding(0.08);
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 70))).tickSize(-(h - m.t - m.b)).tickFormat(f0));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', m.l - 8).attr('y', (d) => y(d.key) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end')
+      .style('font-weight', (d) => (d.strong ? 600 : null)).style('fill', (d) => (d.strong ? 'var(--color-fg)' : null)).text((d) => d.label);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('a')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.a) - m.l)).attr('rx', 2).style('fill', 'var(--cds-chart-muted)');
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('b')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.b) - m.l)).attr('rx', 2).style('fill', col(0));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', w - m.r + 8).attr('y', (d) => y(d.key) + y.bandwidth() / 2 + 4)
+      .style('fill', (d) => (d.yoy == null ? null : d.yoy >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')).text((d) => (d.yoy == null ? (d.b > 0 ? '신규' : '—') : sg(d.yoy) + '%'));
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.key) - y.step() * y.padding() / 2).attr('height', y.step())
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.label, [['선택 기간', f1(d.b) + '조원'], ['전년 동기', f1(d.a) + '조원'], ['증감률', d.yoy == null ? '—' : sg(d.yoy) + '%']]); })
+      .on('pointerleave', () => tip.style('display', 'none'));
+  }
+
+  // ---------- diverging horizontal bars ----------
+  function hDiv(el, rows, extraTip) {
+    const ok = rows.filter((r) => r.v != null);
+    if (!ok.length) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'sub'; p.textContent = '선택한 기준 달에는 이 비교에 쓸 월별 자료가 없습니다.'; el.appendChild(p); return; }
+    ok.sort((a, b) => b.v - a.v);
+    const rowH = 22, h = ok.length * rowH + 28;
+    const { svg, tip, w } = frame(el, h);
+    const lw = textW(svg, ok.map((r) => r.label)) + 12;
+    const vw = textW(svg, ok.map((r) => sg(r.v) + '%')) + 8;
+    const ext = d3.extent(ok.map((r) => r.v).concat([0]));
+    const m = { t: 4, r: vw, b: 24, l: lw + (ext[0] < 0 ? vw : 0) };
+    const x = d3.scaleLinear().domain(ext).nice().range([m.l, w - m.r]);
+    const y = d3.scaleBand().domain(ok.map((r) => r.label)).range([m.t, h - m.b]).padding(0.22);
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 70))).tickSize(-(h - m.t - m.b)).tickFormat((v) => v + '%'));
+    svg.append('g').selectAll('text').data(ok).join('text').attr('x', lw - 6).attr('y', (d) => y(d.label) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end').text((d) => d.label);
+    svg.append('g').selectAll('rect').data(ok).join('rect').attr('x', (d) => x(Math.min(0, d.v))).attr('width', (d) => Math.max(1, Math.abs(x(d.v) - x(0)))).attr('y', (d) => y(d.label)).attr('height', y.bandwidth()).attr('rx', 2)
+      .style('fill', (d) => (d.v >= 0 ? col(0) : col(1)));
+    svg.append('g').selectAll('text').data(ok).join('text').attr('class', 'vlab').attr('text-anchor', (d) => (d.v >= 0 ? 'start' : 'end'))
+      .attr('x', (d) => (d.v >= 0 ? x(d.v) + 4 : x(d.v) - 4)).attr('y', (d) => y(d.label) + y.bandwidth() / 2 + 4).text((d) => sg(d.v) + '%');
+    svg.append('line').attr('class', 'zero').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', h - m.b);
+    svg.append('g').selectAll('rect').data(ok).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.label) - y.step() * y.padding() / 2).attr('height', y.step())
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.label + ' (' + d.area + ')', [['전년 동기 대비', sg(d.v) + '%']].concat(extraTip ? extraTip(d) : [])); })
+      .on('pointerleave', () => tip.style('display', 'none'));
+  }
+
+  // ---------- draws ----------
+  dash.draw('trend', (el) => {
+    if (waitOrFail(el, ['orders_monthly', 'output_monthly'])) return;
+    const p = P();
+    const om = new Map(), qm = new Map();
+    dash.data('orders_monthly').data.forEach((r) => { if (r.owner === p.owner && r.work_code === p.work) om.set(r.month, +r.value); });
+    const fld = window.CM.outField(p.work);
+    dash.data('output_monthly').data.forEach((r) => { if (r[fld] !== '' && r[fld] != null) qm.set(r.month, +r[fld]); });
+    const months = Array.from(om.keys()).sort();
+    const roll = (mp) => months.map((m, i) => { if (i < 11) return null; let s = 0; for (let k = i - 11; k <= i; k++) { const v = mp.get(months[k]); if (v == null) return null; s += v; } return { x: ym(m), y: s / 1e4 }; }).filter(Boolean);
+    tsLines(el, [{ name: '건설수주', color: col(0), pts: roll(om) }, { name: '건설기성', color: col(1), pts: roll(qm) }], { refX: ym(p.ref), unit: '조원', endLabels: true, zeroBase: true });
+  });
+
+  dash.draw('work', (el) => {
+    if (waitOrFail(el, ['work_compare'])) return;
+    const d = dash.data('work_compare').data || [];
+    const order = ['1', '11', '12', '13', '14', '15', '2', '21', '22', '23', '24', '25', '26', '27', '28', '29', '2A', '2B', '2C'];
+    const rows = order.map((c) => d.find((r) => r.work_code === c)).filter(Boolean)
+      .map((r) => ({ key: r.work_code, label: (r.level === 1 ? r.group + ' 전체' : '· ' + r.work), strong: r.level === 1, a: +r.prev, b: +r.cur, yoy: r.yoy }));
+    hGroup(el, rows);
+  });
+
+  dash.draw('region-orders', (el) => {
+    if (waitOrFail(el, ['region_compare'])) return;
+    hDiv(el, (dash.data('region_compare').data || []).map((r) => ({ label: r.region, area: r.area, v: r.orders_yoy, cur: r.orders_cur })), (d) => [['선택 기간 수주', d.cur == null ? '—' : f1(d.cur) + '조원']]);
+  });
+  dash.draw('region-start', (el) => {
+    if (waitOrFail(el, ['region_compare'])) return;
+    hDiv(el, (dash.data('region_compare').data || []).map((r) => ({ label: r.region, area: r.area, v: r.start_yoy })));
+  });
+
+  dash.draw('company', (el) => {
+    if (waitOrFail(el, ['companies'])) return;
+    const rows = dash.data('companies').data.map((r) => ({ name: r.company, a: +r.value_2025, b: +r.value_2026, ra: +r.rank_2025, rb: +r.rank_2026 })).sort((p, q) => p.rb - q.rb);
+    const rowH = 28, h = rows.length * rowH + 28;
+    const { svg, tip, w } = frame(el, h);
+    const lw = textW(svg, rows.map((r) => r.rb + '. ' + r.name)) + 12;
+    const rw = textW(svg, ['▲ 2계단']) + 14;
+    const m = { t: 4, r: rw, b: 24, l: lw };
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.a, r.b))]).nice().range([m.l, w - m.r - 34]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.name)).range([m.t, h - m.b]).padding(0.3);
+    const cy = (d) => y(d.name) + y.bandwidth() / 2;
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 70))).tickSize(-(h - m.t - m.b)).tickFormat(f0));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', m.l - 8).attr('y', (d) => cy(d) + 4).attr('text-anchor', 'end').text((d) => d.rb + '. ' + d.name);
+    svg.append('g').selectAll('line').data(rows).join('line').attr('x1', (d) => x(d.a)).attr('x2', (d) => x(d.b)).attr('y1', cy).attr('y2', cy).style('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.a)).attr('cy', cy).attr('r', 5).style('fill', 'var(--cds-chart-muted)');
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.b)).attr('cy', cy).attr('r', 6).style('fill', (d) => (d.b >= d.a ? col(0) : col(1))).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', (d) => x(Math.max(d.a, d.b)) + 10).attr('y', (d) => cy(d) + 4).text((d) => f1(d.b));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', w - m.r + 8).attr('y', (d) => cy(d) + 4)
+      .style('fill', (d) => (d.ra > d.rb ? 'var(--color-ok)' : d.ra < d.rb ? 'var(--color-bad)' : null))
+      .text((d) => (d.ra > d.rb ? '▲ ' + (d.ra - d.rb) + '계단' : d.ra < d.rb ? '▼ ' + (d.rb - d.ra) + '계단' : '유지'));
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.name) - y.step() * y.padding() / 2).attr('height', y.step())
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.name, [['2026년', f1(d.b) + '조원 (' + d.rb + '위)'], ['2025년', f1(d.a) + '조원 (' + d.ra + '위)'], ['변화', sg((d.b / d.a - 1) * 100) + '%']]); })
+      .on('pointerleave', () => tip.style('display', 'none'));
+  });
+
+  dash.draw('cost', (el) => {
+    if (waitOrFail(el, ['cost_index_monthly'])) return;
+    const rs = dash.data('cost_index_monthly').data;
+    const s = (k, name, i) => ({ name, color: col(i), pts: rs.filter((r) => r[k] !== '' && r[k] != null).map((r) => ({ x: ym(r.month), y: +r[k] })) });
+    tsLines(el, [s('all', '건설 전체', 0), s('residential', '주거용', 1), s('nonresidential', '비주거용', 2), s('civil', '토목', 3)], { refX: ym(P().ref), endLabels: true, tipFmt: d3.format('.2f') });
+  });
+
+  dash.draw('outlook', (el) => {
+    if (waitOrFail(el, ['lead_lag', 'best_lag'])) return;
+    const rs = dash.data('lead_lag').data;
+    const lag = (dash.data('best_lag').data || [])[0];
+    const k = lag ? lag.lag : 0;
+    const act = rs.filter((r) => r.kind === 'actual' && r.output_yoy != null).map((r) => ({ x: ym(r.month), y: +r.output_yoy }));
+    const lastAct = act[act.length - 1];
+    const projRows = rs.filter((r) => r.kind === 'projection');
+    const proj = (lastAct ? [lastAct] : []).concat(projRows.map((r) => ({ x: ym(r.month), y: +r.output_yoy })));
+    const band = projRows.map((r) => ({ x: ym(r.month), lo: +r.low, hi: +r.high }));
+    const ord = rs.filter((r) => r.kind === 'actual' && r.orders_yoy != null).map((r) => ({ x: ym(shift(r.month, k)), y: +r.orders_yoy }));
+    tsLines(el, [
+      { name: '기성 (실적)', color: col(0), pts: act },
+      { name: '기성 (추정)', color: col(0), dashed: true, pts: proj },
+      { name: '수주 (' + k + '개월 이동)', color: col(1), pts: ord }
+    ], { band, bandColor: col(0), unit: '%', zeroLine: true, yFmt: (v) => v + '%', tipFmt: sg });
+  });
+
+  // annual charts (unchanged from first version)
+  function stacked(el, src, keys, names, colors, unit) {
+    if (waitOrFail(el, [src])) return;
+    const rows = dash.data(src).data.map((r) => { const o = { x: r.year }; keys.forEach((k) => (o[k] = +r[k])); o.total = d3.sum(keys, (k) => o[k]); return o; });
+    const { svg, tip, w, h } = frame(el, H);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) * 1.12]).nice();
+    const m = { t: 10, r: 8, b: 24, l: textW(svg, y.ticks(5).map(f0)) + 10 };
+    y.range([h - m.b, m.t]);
+    const x = d3.scaleBand().domain(rows.map((r) => r.x)).range([m.l, w - m.r]).padding(0.28);
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(f0));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((d) => (x.bandwidth() < 26 ? "'" + d.slice(2) : d)));
+    d3.stack().keys(keys)(rows).forEach((layer, i) => {
+      svg.append('g').selectAll('rect').data(layer).join('rect').attr('x', (d) => x(d.data.x)).attr('width', x.bandwidth())
+        .attr('y', (d) => y(d[1]) + (i > 0 ? 1 : 0)).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1]) - (i > 0 ? 2 : 0))).attr('rx', i === keys.length - 1 ? 3 : 0).style('fill', colors[i]);
+    });
+    if (x.bandwidth() >= 22) svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('text-anchor', 'middle').attr('x', (d) => x(d.x) + x.bandwidth() / 2).attr('y', (d) => y(d.total) - 5).text((d) => f1(d.total));
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', (d) => x(d.x) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', m.t).attr('height', h - m.t - m.b)
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.x + '년', keys.map((k, i) => [names[i], f1(d[k]) + unit]).concat([['합계', f1(d.total) + unit]])); })
+      .on('pointerleave', () => tip.style('display', 'none'));
+  }
+  dash.draw('housing', (el) => stacked(el, 'housing_permits', ['public', 'private'], ['공공', '민간'], [col(2), col(3)], '천 호'));
+  dash.draw('invest', (el) => {
+    if (waitOrFail(el, ['investment'])) return;
+    const rs = dash.data('investment').data;
+    const yp = d3.utcParse('%Y');
+    const s = (k, name, i) => ({ name, color: col(i), pts: rs.map((r) => ({ x: yp(r.year), y: +r[k] })) });
+    tsLines(el, [s('residential', '주거용', 0), s('nonresidential', '비주거용', 1), s('civil', '토목', 2)], { unit: '조원', endLabels: true, zeroBase: true });
+  });
+})();
+</script>
