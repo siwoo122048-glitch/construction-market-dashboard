@@ -51,16 +51,26 @@
 .cm details { margin-top: var(--cds-gap-xl); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .cm details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
 .cm details li { margin: 4px 0; line-height: 1.5; }
-.cm .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; background: var(--color-bg); border-bottom: 1px solid var(--color-border-line); margin: 0 0 var(--cds-gap-lg); padding: var(--cds-pad-sm) 0 0; }
-.cm .tabs button { flex: none; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px 10px; cursor: pointer; white-space: nowrap; }
-.cm .tabs button:hover { color: var(--color-fg); }
-.cm .tabs button[aria-selected="true"] { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); border-bottom-color: var(--c0); }
-.cm .tabs button:focus-visible { outline: 2px solid var(--c0); outline-offset: -2px; }
+.cm .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; background: #1f2a37; border-radius: 0 0 10px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.15); margin: 0 0 var(--cds-gap-lg); padding: 10px 12px; }
+.cm .tabs::before { content: "메뉴"; flex: none; align-self: center; color: #9fb0c3; font-size: var(--cds-font-size-caption); padding: 0 6px 0 2px; }
+.cm .tabs button { flex: none; font: inherit; font-size: 15px; color: #dfe6ee; background: transparent; border: 1px solid #3b4a5c; border-radius: 8px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+.cm .tabs button:hover { background: #2d3b4c; color: #fff; }
+.cm .tabs button[aria-selected="true"] { background: #fff; color: #1f2a37; border-color: #fff; font-weight: 600; }
+.cm .tabs button:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
 .cm .panel > h2:first-child { margin-top: 0; }
-.cm .controls { margin-bottom: 0; }
 </style>
 
 <div class="cm">
+  <nav class="tabs" role="tablist" aria-label="대시보드 분류">
+    <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="false" data-tab="overview">개요</button>
+    <button type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" data-tab="work">공종별</button>
+    <button type="button" role="tab" id="tab-region" aria-controls="panel-region" aria-selected="false" data-tab="region">지역별</button>
+    <button type="button" role="tab" id="tab-company" aria-controls="panel-company" aria-selected="false" data-tab="company">회사별</button>
+    <button type="button" role="tab" id="tab-cost" aria-controls="panel-cost" aria-selected="false" data-tab="cost">공사비</button>
+    <button type="button" role="tab" id="tab-outlook" aria-controls="panel-outlook" aria-selected="false" data-tab="outlook">앞으로의 동향</button>
+    <button type="button" role="tab" id="tab-annual" aria-controls="panel-annual" aria-selected="false" data-tab="annual">연간 흐름</button>
+  </nav>
+
   <h1 id="title">국내 건설시장 동향 대시보드</h1>
   <p class="lede" id="takeaway"><b data-draw="ref-label">—</b> 누계 건설수주(<span data-draw="sel-label">—</span>)는 <b data-draw="t-orders" data-source="snap" data-field="cur" data-where="metric=orders">—</b>조원으로 전년 동기보다 <b data-draw="t-orders-yoy" data-source="snap" data-field="yoy" data-where="metric=orders">—</b>% 변했고, 실제 공사 실적인 건설기성은 <b data-draw="t-output-yoy" data-source="snap" data-field="yoy" data-where="metric=output">—</b>% 변했습니다.</p>
   <p class="meta">KOSIS 월별 자료는 2026년 10월까지 반영 · 금액 단위 조원 · 아래에서 기간, 공종, 발주자를 고르면 모든 비교가 함께 바뀝니다</p>
@@ -93,16 +103,6 @@
       </select>
     </label>
   </div>
-
-  <nav class="tabs" role="tablist" aria-label="대시보드 분류">
-    <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="false" data-tab="overview">개요</button>
-    <button type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" data-tab="work">공종별</button>
-    <button type="button" role="tab" id="tab-region" aria-controls="panel-region" aria-selected="false" data-tab="region">지역별</button>
-    <button type="button" role="tab" id="tab-company" aria-controls="panel-company" aria-selected="false" data-tab="company">회사별</button>
-    <button type="button" role="tab" id="tab-cost" aria-controls="panel-cost" aria-selected="false" data-tab="cost">공사비</button>
-    <button type="button" role="tab" id="tab-outlook" aria-controls="panel-outlook" aria-selected="false" data-tab="outlook">앞으로의 동향</button>
-    <button type="button" role="tab" id="tab-annual" aria-controls="panel-annual" aria-selected="false" data-tab="annual">연간 흐름</button>
-  </nav>
 
   <section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" data-panel="overview">
   <div class="kpis" id="kpis">
