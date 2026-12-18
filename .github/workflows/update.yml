@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["src/**", "scripts/**", "data/manual/**"]
+    paths: ["src/**", "scripts/**", "data/manual/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -40,10 +40,25 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "자료 자동 갱신 $(date +%Y-%m-%d)"
-          git push
+          # 그사이 다른 커밋이 올라왔어도 실패하지 않도록 최신 내용 위에 얹어서 올립니다.
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 10; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deployment
+      # GitHub 쪽 일시 오류(Fetching artifact metadata failed 등)로 배포가 실패하면
+      # 잠시 기다렸다가 최대 3번까지 다시 시도합니다.
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 60
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 180
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
