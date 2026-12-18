@@ -51,6 +51,13 @@
 .cm details { margin-top: var(--cds-gap-xl); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .cm details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
 .cm details li { margin: 4px 0; line-height: 1.5; }
+.cm .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; background: var(--color-bg); border-bottom: 1px solid var(--color-border-line); margin: 0 0 var(--cds-gap-lg); padding: var(--cds-pad-sm) 0 0; }
+.cm .tabs button { flex: none; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px 10px; cursor: pointer; white-space: nowrap; }
+.cm .tabs button:hover { color: var(--color-fg); }
+.cm .tabs button[aria-selected="true"] { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); border-bottom-color: var(--c0); }
+.cm .tabs button:focus-visible { outline: 2px solid var(--c0); outline-offset: -2px; }
+.cm .panel > h2:first-child { margin-top: 0; }
+.cm .controls { margin-bottom: 0; }
 </style>
 
 <div class="cm">
@@ -87,6 +94,17 @@
     </label>
   </div>
 
+  <nav class="tabs" role="tablist" aria-label="대시보드 분류">
+    <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="false" data-tab="overview">개요</button>
+    <button type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" data-tab="work">공종별</button>
+    <button type="button" role="tab" id="tab-region" aria-controls="panel-region" aria-selected="false" data-tab="region">지역별</button>
+    <button type="button" role="tab" id="tab-company" aria-controls="panel-company" aria-selected="false" data-tab="company">회사별</button>
+    <button type="button" role="tab" id="tab-cost" aria-controls="panel-cost" aria-selected="false" data-tab="cost">공사비</button>
+    <button type="button" role="tab" id="tab-outlook" aria-controls="panel-outlook" aria-selected="false" data-tab="outlook">앞으로의 동향</button>
+    <button type="button" role="tab" id="tab-annual" aria-controls="panel-annual" aria-selected="false" data-tab="annual">연간 흐름</button>
+  </nav>
+
+  <section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" data-panel="overview">
   <div class="kpis" id="kpis">
     <div class="card kpi" id="kpi-orders" data-embeddable>
       <div class="lbl">건설수주 누계 (경상) · <span data-draw="sel-label">—</span></div>
@@ -125,6 +143,9 @@
     <p class="src">출처: 국가데이터처 「건설경기동향조사」 (KOSIS)</p>
   </div>
 
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-work" aria-labelledby="tab-work" data-panel="work">
   <h2 id="sec-work">공종별 비교</h2>
   <p class="h2sub">선택한 기간의 공종별 수주를 전년 같은 기간과 나란히 놓았습니다. 발주자 선택이 반영됩니다.</p>
   <div class="card" id="card-work" data-embeddable>
@@ -135,6 +156,9 @@
     <p class="src">출처: 국가데이터처 「건설경기동향조사」 발주자/공종별 건설수주액 (KOSIS)</p>
   </div>
 
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-region" aria-labelledby="tab-region" data-panel="region">
   <h2 id="sec-region">지역별 비교</h2>
   <p class="h2sub">시도별로 선택 기간 누계를 전년 동기와 비교한 증감률입니다. 광주와 전남은 2026년 통합에 맞춰 합쳐서 봅니다.</p>
   <div class="grid2">
@@ -154,6 +178,9 @@
     </div>
   </div>
 
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-company" aria-labelledby="tab-company" data-panel="company">
   <h2 id="sec-company">회사별 비교</h2>
   <p class="h2sub">회사별 공사 실적은 공개 통계가 없어, 국토교통부가 매년 공시하는 시공능력평가액(공사 실적·경영·기술·신인도를 합산)으로 비교합니다.</p>
   <div class="card" id="card-company" data-embeddable>
@@ -164,6 +191,9 @@
     <p class="src">출처: 국토교통부 「건설업체 시공능력평가」 공시 (2025.7.31, 2026.7.30 뉴시스 보도 인용)</p>
   </div>
 
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-cost" aria-labelledby="tab-cost" data-panel="cost">
   <h2 id="sec-cost">공사비</h2>
   <div class="card" id="card-cost" data-embeddable>
     <h3>건설공사비지수 (2020 = 100)</h3>
@@ -173,6 +203,9 @@
     <p class="src">출처: 한국건설기술연구원 「건설공사비지수」 (KOSIS)</p>
   </div>
 
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-outlook" aria-labelledby="tab-outlook" data-panel="outlook">
   <h2 id="sec-outlook">앞으로의 동향</h2>
   <p class="h2sub">수주·허가·착공은 실제 공사보다 먼저 움직이는 선행지표입니다. 선행지표의 최근 흐름과 과거 시차 관계로 앞으로의 공사량을 가늠합니다.</p>
   <div class="grid2">
@@ -208,6 +241,9 @@
     <p class="note">추정은 수주 한 가지만 쓴 단순 회귀 결과로, 금리·정책·공사비 같은 다른 요인은 반영하지 않았습니다. 추정 범위가 넓으니 방향을 보는 참고용으로만 쓰세요. 계산 코드는 출처 패널의 "수주→기성 시차 분석"에서 볼 수 있습니다.</p>
   </div>
 
+  </section>
+
+  <section class="panel" role="tabpanel" id="panel-annual" aria-labelledby="tab-annual" data-panel="annual">
   <h2 id="sec-annual">연간 큰 흐름</h2>
   <div class="grid2">
     <div class="card" id="card-invest" data-embeddable>
@@ -225,6 +261,8 @@
       <p class="src">출처: 국토교통부 「주택건설실적통계」 부문별 인허가실적 (KOSIS)</p>
     </div>
   </div>
+
+  </section>
 
   <details id="notes">
     <summary>용어와 자료 주의사항</summary>
@@ -707,5 +745,36 @@
     const s = (k, name, i) => ({ name, color: col(i), pts: rs.map((r) => ({ x: yp(r.year), y: +r[k] })) });
     tsLines(el, [s('residential', '주거용', 0), s('nonresidential', '비주거용', 1), s('civil', '토목', 2)], { unit: '조원', endLabels: true, zeroBase: true });
   });
+})();
+</script>
+
+<script>
+(function () {
+  const root = document.querySelector('.cm');
+  const btns = [...root.querySelectorAll('.tabs [data-tab]')];
+  const panels = [...root.querySelectorAll('[data-panel]')];
+  const keys = btns.map((b) => b.dataset.tab);
+  function show(k, focus) {
+    if (!keys.includes(k)) k = keys[0];
+    btns.forEach((b) => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    panels.forEach((p) => { p.hidden = p.dataset.panel !== k; });
+    const sel = root.querySelector('[data-panel="' + k + '"]');
+    // 숨겨져 있던 차트는 폭이 0이라, 보일 때 다시 그립니다.
+    const names = new Set([...sel.querySelectorAll('[data-draw]')].map((el) => el.dataset.draw));
+    names.forEach((n) => { try { dash.draw(n); } catch (e) {} });
+    if (history.replaceState) history.replaceState(null, '', '#' + k);
+  }
+  btns.forEach((b) => b.addEventListener('click', () => {
+    show(b.dataset.tab);
+    const nav = root.querySelector('.tabs');
+    if (nav.getBoundingClientRect().top < 0 || window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop });
+  }));
+  root.querySelector('.tabs').addEventListener('keydown', (e) => {
+    const i = keys.indexOf(document.activeElement && document.activeElement.dataset.tab);
+    if (i < 0) return;
+    const j = e.key === 'ArrowRight' ? (i + 1) % keys.length : e.key === 'ArrowLeft' ? (i + keys.length - 1) % keys.length : -1;
+    if (j >= 0) { e.preventDefault(); show(keys[j], true); }
+  });
+  show((location.hash || '').slice(1));
 })();
 </script>
