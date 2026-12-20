@@ -96,6 +96,7 @@
 .cm .tone-key { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
 @media (max-width: 560px) { .cm .hero { padding: 22px 18px 18px; } .cm .hero h1 { font-size: 27px; } .cm .hero .lede { font-size: 16px; } .cm .hero .lede .pill { font-size: 17px; } .cm .controls { grid-template-columns: 1fr 1fr; padding: 14px; } .cm .controls select { font-size: 14px; padding: 9px 30px 9px 10px; background-position: right 10px center; } .cm .tabs button { padding: 10px 14px; font-size: 14px; } }
 .cm .panel > h2:first-child { margin-top: 0; }
+.cm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
 </style>
 
 <div class="cm">
@@ -112,7 +113,7 @@
 
   <header class="hero">
   <p class="eyebrow">KOSIS 국가통계 기반 · 국내 건설경기</p>
-  <h1 id="title">국내 건설시장 동향 대시보드</h1>
+  <h1 id="title" class="sr-only">국내 건설시장 동향 대시보드</h1>
   <p class="lede" id="takeaway"><b data-draw="ref-label">—</b> 누계 건설수주(<span data-draw="sel-label">—</span>)는 <b data-draw="t-orders" data-source="snap" data-field="cur" data-where="metric=orders">—</b>조원으로 전년 동기 대비 <span class="pill" data-draw="t-orders-yoy" data-source="snap" data-field="yoy" data-where="metric=orders">—</span> 변했고, 실제 공사 실적인 건설기성은 <span class="pill" data-draw="t-output-yoy" data-source="snap" data-field="yoy" data-where="metric=output">—</span> 변했습니다.</p>
   <ul class="meta-list"><li>KOSIS 월별 자료는 2026년 10월까지 반영</li><li>금액 단위 조원</li><li>아래에서 기간, 공종, 발주자를 고르면 모든 비교가 함께 바뀝니다</li></ul>
 
