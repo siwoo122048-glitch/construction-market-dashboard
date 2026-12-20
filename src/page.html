@@ -14,9 +14,10 @@
 .cm .kpi .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; white-space: nowrap; }
 .cm .kpi .val small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: 4px; }
 .cm .kpi .chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; color: var(--color-fg-muted); }
-.cm .up { color: var(--color-ok); } .cm .down { color: var(--color-bad); }
+.cm { --navy: #1e3a5f; --good: #0f7a3a; --good-bg: #e3f4e8; --bad: #c62f25; --bad-bg: #fde8e6; }
+.cm .up { color: var(--good); } .cm .down { color: var(--bad); }
 .cm .chg .up, .cm .chg .down { font-weight: var(--cds-font-weight-medium); }
-.cm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-xs); }
+.cm h2 { font-size: 19px; font-weight: 700; color: var(--navy); margin: var(--cds-gap-xl) 0 var(--cds-gap-xs); padding-left: 10px; border-left: 4px solid var(--navy); line-height: 1.3; }
 .cm .h2sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
 .cm .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
 .cm .card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; }
@@ -46,22 +47,60 @@
 .cm th, .cm td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); }
 .cm th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
 .cm td.num, .cm th.num { text-align: right; }
-.cm .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; }
+.cm .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-weight: 600; background: #eceff3; color: #4a5a6e; }
+.cm .tag.up { background: var(--good-bg); color: var(--good); } .cm .tag.down { background: var(--bad-bg); color: var(--bad); }
+.cm td.up, .cm td.down { font-weight: 700; }
 .cm .outlook-text { font-size: var(--cds-font-size-body); line-height: 1.6; margin: 0 0 var(--cds-gap-sm); }
 .cm details { margin-top: var(--cds-gap-xl); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .cm details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
 .cm details li { margin: 4px 0; line-height: 1.5; }
-.cm .tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; background: #1f2a37; border-radius: 0 0 10px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.15); margin: 0 0 var(--cds-gap-lg); padding: 10px 12px; }
-.cm .tabs::before { content: "메뉴"; flex: none; align-self: center; color: #9fb0c3; font-size: var(--cds-font-size-caption); padding: 0 6px 0 2px; }
-.cm .tabs button { flex: none; font: inherit; font-size: 15px; color: #dfe6ee; background: transparent; border: 1px solid #3b4a5c; border-radius: 8px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
-.cm .tabs button:hover { background: #2d3b4c; color: #fff; }
-.cm .tabs button[aria-selected="true"] { background: #fff; color: #1f2a37; border-color: #fff; font-weight: 600; }
+.cm .tabs { position: sticky; top: 8px; z-index: 10; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; background: #fff; border: 1px solid #dde3ea; border-radius: 14px; box-shadow: 0 4px 16px rgba(15,35,65,.08); margin: 0 0 var(--cds-gap-lg); padding: 6px; }
+.cm .tabs::-webkit-scrollbar { display: none; }
+.cm .menu-ico { flex: none; display: flex; align-items: center; justify-content: center; width: 42px; color: var(--navy); border-right: 1px solid #e3e8ee; margin-right: 4px; }
+.cm .menu-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.cm .tabs button { flex: 1 0 auto; font: inherit; font-size: 15px; font-weight: 600; color: #4a5a6e; background: transparent; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+.cm .tabs button:hover { background: #eef3f9; color: var(--navy); }
+.cm .tabs button[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: 0 2px 6px rgba(30,58,95,.35); }
 .cm .tabs button:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+.cm .hero { position: relative; overflow: hidden; background: #1e3a5f; color: #fff; border-radius: 18px; padding: 30px 34px 26px; margin: 0 0 var(--cds-gap-lg); box-shadow: 0 10px 28px rgba(20,42,71,.28); }
+.cm .hero > * { position: relative; z-index: 1; }
+.cm .hero .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: #cfe2f7; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 3px 12px; margin: 0 0 12px; }
+.cm .hero h1 { font-family: var(--font-anthropic-sans); font-weight: 800; font-size: 40px; letter-spacing: -.03em; line-height: 1.2; color: #fff; margin: 0 0 14px; word-break: keep-all; }
+.cm .hero .lede { font-size: 19px; line-height: 1.9; color: #e3ecf6; max-width: none; margin: 0 0 12px; }
+.cm .hero .lede b { color: #fff; font-weight: 700; }
+.cm .hero .lede .pill { font-size: 20px; padding: 2px 12px; margin: 0 3px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.cm .hero .pill.up { background: #d6f5e0; color: #0a6b2f; }
+.cm .hero .pill.down { background: #ffe0dc; color: #b3221a; }
+.cm .hero .meta-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 20px; padding: 0; font-size: 13px; color: #c3d5ea; }
+.cm .hero .meta-list li { background: rgba(255,255,255,.09); border-radius: 6px; padding: 3px 10px; }
+.cm .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 16px; align-items: end; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; padding: 16px 20px 18px; margin: 0 0 var(--cds-gap-lg); border-top-width: 1px; border-bottom-width: 1px; }
+.cm .controls-title { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 15px; font-weight: 700; color: var(--navy); }
+.cm .controls-title span { font-size: 12.5px; font-weight: 400; color: var(--color-fg-muted); }
+.cm .controls label { font-size: 13px; font-weight: 600; color: #3d4b5c; gap: 6px; }
+.cm .controls select { appearance: none; -webkit-appearance: none; width: 100%; font: inherit; font-size: 15px; font-weight: 500; color: var(--color-fg); background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231e3a5f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center; border: 1px solid #cfd8e3; border-radius: 10px; padding: 10px 36px 10px 12px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.cm .controls select:hover { border-color: #8ea3bb; background-color: #fff; }
+.cm .controls select:focus { outline: none; border-color: var(--c0); box-shadow: 0 0 0 3px rgba(37,125,224,.2); background-color: #fff; }
+.cm .hero .controls { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); margin: 0; }
+.cm .hero .controls-title { color: #fff; font-size: 16px; }
+.cm .hero .controls-title span { color: #c3d5ea; }
+.cm .hero .controls label { color: #dce8f5; font-size: 14px; }
+.cm .hero .controls select { background-color: #fff; border-color: transparent; font-size: 16px; font-weight: 600; }
+.cm .hero .controls select:hover { border-color: #9cc3ee; }
+.cm .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; background: #eceff3; color: #4a5a6e; }
+.cm .pill.up { background: var(--good-bg); color: var(--good); }
+.cm .pill.down { background: var(--bad-bg); color: var(--bad); }
+.cm .kpi { border-top: 4px solid #d5dbe3; }
+.cm .kpi.good { border-top-color: var(--good); }
+.cm .kpi.bad { border-top-color: var(--bad); }
+.cm .sw.good { background: var(--good); } .cm .sw.bad { background: var(--bad); }
+.cm .tone-key { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+@media (max-width: 560px) { .cm .hero { padding: 22px 18px 18px; } .cm .hero h1 { font-size: 27px; } .cm .hero .lede { font-size: 16px; } .cm .hero .lede .pill { font-size: 17px; } .cm .controls { grid-template-columns: 1fr 1fr; padding: 14px; } .cm .controls select { font-size: 14px; padding: 9px 30px 9px 10px; background-position: right 10px center; } .cm .tabs button { padding: 10px 14px; font-size: 14px; } }
 .cm .panel > h2:first-child { margin-top: 0; }
 </style>
 
 <div class="cm">
   <nav class="tabs" role="tablist" aria-label="대시보드 분류">
+    <span class="menu-ico" aria-hidden="true" title="메뉴"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
     <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="false" data-tab="overview">개요</button>
     <button type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" data-tab="work">공종별</button>
     <button type="button" role="tab" id="tab-region" aria-controls="panel-region" aria-selected="false" data-tab="region">지역별</button>
@@ -71,11 +110,14 @@
     <button type="button" role="tab" id="tab-annual" aria-controls="panel-annual" aria-selected="false" data-tab="annual">연간 흐름</button>
   </nav>
 
+  <header class="hero">
+  <p class="eyebrow">KOSIS 국가통계 기반 · 국내 건설경기</p>
   <h1 id="title">국내 건설시장 동향 대시보드</h1>
-  <p class="lede" id="takeaway"><b data-draw="ref-label">—</b> 누계 건설수주(<span data-draw="sel-label">—</span>)는 <b data-draw="t-orders" data-source="snap" data-field="cur" data-where="metric=orders">—</b>조원으로 전년 동기보다 <b data-draw="t-orders-yoy" data-source="snap" data-field="yoy" data-where="metric=orders">—</b>% 변했고, 실제 공사 실적인 건설기성은 <b data-draw="t-output-yoy" data-source="snap" data-field="yoy" data-where="metric=output">—</b>% 변했습니다.</p>
-  <p class="meta">KOSIS 월별 자료는 2026년 10월까지 반영 · 금액 단위 조원 · 아래에서 기간, 공종, 발주자를 고르면 모든 비교가 함께 바뀝니다</p>
+  <p class="lede" id="takeaway"><b data-draw="ref-label">—</b> 누계 건설수주(<span data-draw="sel-label">—</span>)는 <b data-draw="t-orders" data-source="snap" data-field="cur" data-where="metric=orders">—</b>조원으로 전년 동기 대비 <span class="pill" data-draw="t-orders-yoy" data-source="snap" data-field="yoy" data-where="metric=orders">—</span> 변했고, 실제 공사 실적인 건설기성은 <span class="pill" data-draw="t-output-yoy" data-source="snap" data-field="yoy" data-where="metric=output">—</span> 변했습니다.</p>
+  <ul class="meta-list"><li>KOSIS 월별 자료는 2026년 10월까지 반영</li><li>금액 단위 조원</li><li>아래에서 기간, 공종, 발주자를 고르면 모든 비교가 함께 바뀝니다</li></ul>
 
   <div class="controls" id="controls">
+    <div class="controls-title">조회 조건 <span>기준 연도 1월부터 고른 달까지의 누계를 전년 같은 기간과 비교합니다</span></div>
     <label>기준 연도
       <select class="dash-select" id="f-year" aria-label="기준 연도">
         <option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option>
@@ -103,8 +145,10 @@
       </select>
     </label>
   </div>
+  </header>
 
   <section class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" data-panel="overview">
+  <div class="tone-key"><span><i class="sw good"></i> 초록 = 좋아진 지표</span><span><i class="sw bad"></i> 빨강 = 나빠진 지표</span><span>▲ 증가 · ▼ 감소 (공사비지수는 오르면 부담이라 빨강)</span></div>
   <div class="kpis" id="kpis">
     <div class="card kpi" id="kpi-orders" data-embeddable>
       <div class="lbl">건설수주 누계 (경상) · <span data-draw="sel-label">—</span></div>
@@ -165,14 +209,14 @@
     <div class="card" id="card-region-orders" data-embeddable>
       <h3>시도별 건설수주 증감률</h3>
       <p class="sub">%, 전체 공종·발주자 기준 · 2025년 1월 이후 기준 달에서만 계산됩니다</p>
-      <div class="legend"><span><i class="sw" data-c="0"></i>증가</span><span><i class="sw" data-c="1"></i>감소</span></div>
+      <div class="legend"><span><i class="sw good"></i>증가</span><span><i class="sw bad"></i>감소</span></div>
       <div class="chart tall" data-draw="region-orders" data-source="region_compare" data-label="시도별 건설수주 전년 동기 대비 증감률"></div>
       <p class="src">출처: 국가데이터처 「건설경기동향조사」 공사지역별 건설수주액 (KOSIS)</p>
     </div>
     <div class="card" id="card-region-start" data-embeddable>
       <h3>시도별 건축착공 면적 증감률</h3>
       <p class="sub">%, 연면적 기준 · 2021년 1월 이후 기준 달에서 계산됩니다</p>
-      <div class="legend"><span><i class="sw" data-c="0"></i>증가</span><span><i class="sw" data-c="1"></i>감소</span></div>
+      <div class="legend"><span><i class="sw good"></i>증가</span><span><i class="sw bad"></i>감소</span></div>
       <div class="chart tall" data-draw="region-start" data-source="region_compare" data-label="시도별 건축착공 면적 전년 동기 대비 증감률"></div>
       <p class="src">출처: 국가데이터처·국토교통부 「건축허가·착공·준공통계」 (KOSIS)</p>
     </div>
@@ -186,7 +230,7 @@
   <div class="card" id="card-company" data-embeddable>
     <h3>시공능력평가 상위 10개사: 2025년 → 2026년</h3>
     <p class="sub">조원 · 점 사이 선이 1년간 변화 · 오른쪽은 순위 변화</p>
-    <div class="legend"><span><i class="sw muted"></i>2025년</span><span><i class="sw" data-c="0"></i>2026년 증가</span><span><i class="sw" data-c="1"></i>2026년 감소</span></div>
+    <div class="legend"><span><i class="sw muted"></i>2025년</span><span><i class="sw good"></i>2026년 증가</span><span><i class="sw bad"></i>2026년 감소</span></div>
     <div class="chart" data-draw="company" data-source="companies" data-label="시공능력평가 상위 10개사 2025년과 2026년 비교"></div>
     <p class="src">출처: 국토교통부 「건설업체 시공능력평가」 공시 (2025.7.31, 2026.7.30 뉴시스 보도 인용)</p>
   </div>
@@ -234,7 +278,7 @@
   </div>
   <div class="card" id="card-outlook" data-embeddable style="margin-top: var(--cds-gap-md);">
     <h3>수주가 기성으로 이어지는 시차와 기성 전망</h3>
-    <p class="outlook-text">과거 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 앞으로 12개월(2026년 11월–2027년 10월) 기성 증감률은 평균 <b data-draw="proj-near" data-source="proj_summary" data-field="avg" data-where="period=next12">—</b>%, 2028년은 평균 <b data-draw="proj-2028" data-source="proj_summary" data-field="avg" data-where="period=2028">—</b>%로 추정됩니다.</p>
+    <p class="outlook-text">과거 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 앞으로 12개월(2026년 11월–2027년 10월) 기성 증감률은 평균 <span class="pill" data-draw="proj-near" data-source="proj_summary" data-field="avg" data-where="period=next12">—</span>, 2028년은 평균 <span class="pill" data-draw="proj-2028" data-source="proj_summary" data-field="avg" data-where="period=2028">—</span>로 추정됩니다.</p>
     <p class="sub">12개월 누계 기준 전년 동기 대비 % · 수주 선은 시차만큼 오른쪽으로 옮겨 그려, 두 선이 겹쳐 보이면 시차 관계가 맞는 것입니다</p>
     <div class="legend"><span><i class="sw line" data-c="0"></i>건설기성 증감률 (실적)</span><span><i class="sw dashed" data-c="0"></i>건설기성 증감률 (추정)</span><span><i class="sw band" data-c="0"></i>추정 범위 (95%)</span><span><i class="sw line" data-c="1"></i>건설수주 증감률 (시차만큼 이동)</span></div>
     <div class="chart" data-draw="outlook" data-source="lead_lag best_lag" data-label="수주와 기성 증감률 및 기성 전망 선 차트"></div>
@@ -295,7 +339,14 @@
   function shift(ref, k) { let y = +ref.slice(0, 4), m = +ref.slice(5) + k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + String(m).padStart(2, '0'); }
   function outField(work) { return work === '0' ? 'total' : (work[0] === '1' ? 'building' : 'civil'); }
   const pct = (a, b) => (a != null && b ? Math.round((a / b - 1) * 1000) / 10 : null);
-  window.CM = { f1, f0, sg, col, WORK, P, ytd, shift, outField, pct };
+  // 증감률 색: good=true 면 초록(좋음), false 면 빨강(나쁨). 화살표는 실제 방향
+  const arrow = (v) => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '');
+  const pctTxt = (v) => (v == null ? '—' : arrow(v) + sg(v) + '%');
+  function tone(el, v, invert) {
+    const good = v != null && v !== 0 && (invert ? v < 0 : v > 0), bad = v != null && v !== 0 && !good;
+    el.classList.toggle('up', good); el.classList.toggle('down', bad);
+  }
+  window.CM = { f1, f0, sg, col, WORK, P, ytd, shift, outField, pct, pctTxt, tone, GOOD: 'var(--good)', BAD: 'var(--bad)' };
 
   document.querySelectorAll('.cm .sw[data-c]').forEach((s) => { s.style.background = col(+s.dataset.c); s.style.borderColor = col(+s.dataset.c); });
 
@@ -448,22 +499,22 @@
     });
   }
   plain('t-orders', 'orders', 'cur', f1);
-  plain('t-orders-yoy', 'orders', 'yoy', sg);
-  plain('t-output-yoy', 'output', 'yoy', sg);
+  ['orders', 'output'].forEach((m) => dash.draw('t-' + m + '-yoy', (el) => { const v = snapVal(m, 'yoy'); el.textContent = pctTxt(v); tone(el, v); }));
   plain('k-cur', null, 'cur', f1);
   plain('k-prev', null, 'prev', f1);
   dash.draw('k-yoy', (el) => {
     const m = el.dataset.metric, v = snapVal(m, 'yoy');
-    el.textContent = v == null ? '—' : sg(v) + '%';
-    const good = m === 'cost' ? v < 0 : v > 0;
-    el.classList.toggle('up', v != null && v !== 0 && good);
-    el.classList.toggle('down', v != null && v !== 0 && !good);
+    el.textContent = pctTxt(v);
+    el.classList.add('pill');
+    tone(el, v, m === 'cost');
+    const card = el.closest('.kpi');
+    if (card) { card.classList.toggle('good', el.classList.contains('up')); card.classList.toggle('bad', el.classList.contains('down')); }
   });
   function calcRow(src, i, field) { const d = dash.data(src); return d.status === 'ok' && d.data && d.data[i] ? d.data[i][field] : null; }
   dash.draw('lag', (el) => { const v = calcRow('best_lag', 0, 'lag'); el.textContent = v == null ? '—' : v; });
   dash.draw('lag-corr', (el) => { const v = calcRow('best_lag', 0, 'corr'); el.textContent = v == null ? '—' : d3.format('.2f')(v); });
-  dash.draw('proj-near', (el) => { const v = calcRow('proj_summary', 0, 'avg'); el.textContent = v == null ? '—' : sg(v); });
-  dash.draw('proj-2028', (el) => { const v = calcRow('proj_summary', 1, 'avg'); el.textContent = v == null ? '—' : sg(v); });
+  dash.draw('proj-near', (el) => { const v = calcRow('proj_summary', 0, 'avg'); el.textContent = pctTxt(v); tone(el, v); });
+  dash.draw('proj-2028', (el) => { const v = calcRow('proj_summary', 1, 'avg'); el.textContent = pctTxt(v); tone(el, v); });
 
   // ---------- tables ----------
   dash.draw('signals', (tb) => {
@@ -473,7 +524,7 @@
     d.data.forEach((r) => {
       const tr = document.createElement('tr');
       const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; tr.appendChild(c); return c; };
-      td(r.indicator); td(r.kind); td(r.yoy == null ? '—' : sg(r.yoy) + '%', 'num');
+      td(r.indicator); td(r.kind); tone(td(pctTxt(r.yoy), 'num'), r.yoy, r.indicator === '건설공사비지수');
       const c = td(''); const s = document.createElement('span'); s.className = 'tag'; s.textContent = r.signal;
       if (r.signal === '개선' || r.signal === '부담 완화') s.classList.add('up');
       if (r.signal === '악화' || r.signal === '부담 증가') s.classList.add('down');
@@ -487,8 +538,8 @@
     if (d.status !== 'ok') return;
     d.data.forEach((r) => {
       const tr = document.createElement('tr');
-      const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; tr.appendChild(c); };
-      td(r.institution); td(r.indicator); td(r.target_year); td(r.value ? f1(+r.value) : '—', 'num'); td(r.yoy ? sg(+r.yoy) + '%' : '—', 'num');
+      const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; tr.appendChild(c); return c; };
+      td(r.institution); td(r.indicator); td(r.target_year); td(r.value ? f1(+r.value) : '—', 'num'); const yv = r.yoy ? +r.yoy : null; tone(td(pctTxt(yv), 'num'), yv);
       tb.appendChild(tr);
     });
   });
@@ -497,7 +548,7 @@
 
 <script>
 (function () {
-  const { f1, f0, sg, col, P, shift } = window.CM;
+  const { f1, f0, sg, col, P, shift, GOOD, BAD } = window.CM;
   const H = 260;
   const ym = d3.utcParse('%Y-%m');
   function frame(el, h) {
@@ -605,7 +656,7 @@
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('a')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.a) - m.l)).attr('rx', 2).style('fill', 'var(--cds-chart-muted)');
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('b')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.b) - m.l)).attr('rx', 2).style('fill', col(0));
     svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', w - m.r + 8).attr('y', (d) => y(d.key) + y.bandwidth() / 2 + 4)
-      .style('fill', (d) => (d.yoy == null ? null : d.yoy >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')).text((d) => (d.yoy == null ? (d.b > 0 ? '신규' : '—') : sg(d.yoy) + '%'));
+      .style('fill', (d) => (d.yoy == null ? null : d.yoy >= 0 ? GOOD : BAD)).style('font-weight', 600).text((d) => (d.yoy == null ? (d.b > 0 ? '신규' : '—') : sg(d.yoy) + '%'));
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.key) - y.step() * y.padding() / 2).attr('height', y.step())
       .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.label, [['선택 기간', f1(d.b) + '조원'], ['전년 동기', f1(d.a) + '조원'], ['증감률', d.yoy == null ? '—' : sg(d.yoy) + '%']]); })
       .on('pointerleave', () => tip.style('display', 'none'));
@@ -627,9 +678,9 @@
     svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 70))).tickSize(-(h - m.t - m.b)).tickFormat((v) => v + '%'));
     svg.append('g').selectAll('text').data(ok).join('text').attr('x', lw - 6).attr('y', (d) => y(d.label) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end').text((d) => d.label);
     svg.append('g').selectAll('rect').data(ok).join('rect').attr('x', (d) => x(Math.min(0, d.v))).attr('width', (d) => Math.max(1, Math.abs(x(d.v) - x(0)))).attr('y', (d) => y(d.label)).attr('height', y.bandwidth()).attr('rx', 2)
-      .style('fill', (d) => (d.v >= 0 ? col(0) : col(1)));
+      .style('fill', (d) => (d.v >= 0 ? GOOD : BAD)).style('fill-opacity', 0.85);
     svg.append('g').selectAll('text').data(ok).join('text').attr('class', 'vlab').attr('text-anchor', (d) => (d.v >= 0 ? 'start' : 'end'))
-      .attr('x', (d) => (d.v >= 0 ? x(d.v) + 4 : x(d.v) - 4)).attr('y', (d) => y(d.label) + y.bandwidth() / 2 + 4).text((d) => sg(d.v) + '%');
+      .attr('x', (d) => (d.v >= 0 ? x(d.v) + 4 : x(d.v) - 4)).attr('y', (d) => y(d.label) + y.bandwidth() / 2 + 4).style('fill', (d) => (d.v > 0 ? GOOD : d.v < 0 ? BAD : null)).style('font-weight', 600).text((d) => sg(d.v) + '%');
     svg.append('line').attr('class', 'zero').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', h - m.b);
     svg.append('g').selectAll('rect').data(ok).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.label) - y.step() * y.padding() / 2).attr('height', y.step())
       .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.label + ' (' + d.area + ')', [['전년 동기 대비', sg(d.v) + '%']].concat(extraTip ? extraTip(d) : [])); })
@@ -682,10 +733,10 @@
     svg.append('g').selectAll('text').data(rows).join('text').attr('x', m.l - 8).attr('y', (d) => cy(d) + 4).attr('text-anchor', 'end').text((d) => d.rb + '. ' + d.name);
     svg.append('g').selectAll('line').data(rows).join('line').attr('x1', (d) => x(d.a)).attr('x2', (d) => x(d.b)).attr('y1', cy).attr('y2', cy).style('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 2);
     svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.a)).attr('cy', cy).attr('r', 5).style('fill', 'var(--cds-chart-muted)');
-    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.b)).attr('cy', cy).attr('r', 6).style('fill', (d) => (d.b >= d.a ? col(0) : col(1))).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.b)).attr('cy', cy).attr('r', 6).style('fill', (d) => (d.b >= d.a ? GOOD : BAD)).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
     svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', (d) => x(Math.max(d.a, d.b)) + 10).attr('y', (d) => cy(d) + 4).text((d) => f1(d.b));
     svg.append('g').selectAll('text').data(rows).join('text').attr('x', w - m.r + 8).attr('y', (d) => cy(d) + 4)
-      .style('fill', (d) => (d.ra > d.rb ? 'var(--color-ok)' : d.ra < d.rb ? 'var(--color-bad)' : null))
+      .style('fill', (d) => (d.ra > d.rb ? GOOD : d.ra < d.rb ? BAD : null))
       .text((d) => (d.ra > d.rb ? '▲ ' + (d.ra - d.rb) + '계단' : d.ra < d.rb ? '▼ ' + (d.rb - d.ra) + '계단' : '유지'));
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.name) - y.step() * y.padding() / 2).attr('height', y.step())
       .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.name, [['2026년', f1(d.b) + '조원 (' + d.rb + '위)'], ['2025년', f1(d.a) + '조원 (' + d.ra + '위)'], ['변화', sg((d.b / d.a - 1) * 100) + '%']]); })
