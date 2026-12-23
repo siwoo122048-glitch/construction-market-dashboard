@@ -5,6 +5,7 @@
 """
 import csv
 import collections
+import concurrent.futures
 import datetime
 import json
 import os
@@ -21,6 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data")
 URL = "https://kosis.kr/openapi/Param/statisticsParameterData.do"
 END = str(datetime.date.today().year + 1)
+# 지표마다 KOSIS에 있는 가장 이른 때부터 받는다. 더 오래된 자료가 있어도 1990년에서 끊는다.
+# 화면의 "왜 이때부터인지" 안내(src/page.html의 since 문구)와 함께 고칠 것
+FROM = 1990
 
 
 def fetch(org, tbl, prd, start, end, itm="ALL", **objs):
@@ -43,6 +47,17 @@ def fetch(org, tbl, prd, start, end, itm="ALL", **objs):
                 raise
             print("재시도", tbl, e, file=sys.stderr)
             time.sleep(5 * (i + 1))
+
+
+def fetch_months(org, tbl, first, itm="ALL", step=5, **objs):
+    """월 자료를 몇 해씩 나눠 받는다. 한 번에 받을 수 있는 칸 수(4만)를 넘지 않게 하려는 것."""
+    now, spans = datetime.date.today().year, []
+    for y in range(int(first[:4]), now, step):  # 마지막 묶음은 올해 끝까지 (올해분이 아직 없어도 비지 않게)
+        a, b = max(first, f"{y}01"), f"{END if y + step >= now else y + step - 1}12"
+        spans.append((a, b))
+    # KOSIS 응답이 느려 네 묶음씩 함께 받는다 (1분에 200건 제한에는 한참 못 미침)
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        return [x for xs in pool.map(lambda s: fetch(org, tbl, "M", *s, itm=itm, **objs), spans) for x in xs]
 
 
 def mon(p):
@@ -78,7 +93,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
 
     # 1) 발주자/공종별 건설수주액 (경상, 백만원 → 억원)
-    o = fetch("101", "DT_1G1B002", "M", "201501", END + "12", objL1="0+1+2+", objL2="ALL")
+    o = fetch_months("101", "DT_1G1B002", f"{FROM}01", objL1="0+1+2+", objL2="ALL")
     own = {"0": "전체", "1": "공공", "2": "민간"}
     names = {x["C2"]: x["C2_NM"].strip() for x in o}
     names.update({"0": "전체", "15": "건축 기타", "2C": "토목 기타"})
@@ -88,39 +103,47 @@ def main():
 
     # 2) 건설기성 (불변 공종별 + 경상 발주자별)
     out = collections.defaultdict(dict)
-    for x in fetch("101", "DT_1G18011", "M", "201501", END + "12"):
+    for x in fetch_months("101", "DT_1G18011", "199707", step=10):
         k = {"0": "total", "1": "building", "2": "civil"}.get(x["C1"])
         if k and num(x):
             out[mon(x["PRD_DE"])][k] = round(float(x["DT"]) / 100)
-    for x in fetch("101", "DT_1G18008", "M", "201501", END + "12"):
+    for x in fetch_months("101", "DT_1G18008", "199707", step=10):
         k = {"1": "public_nominal", "2": "private_nominal"}.get(x["C1"])
         if k and num(x):
             out[mon(x["PRD_DE"])][k] = round(float(x["DT"]) / 100)
     cols = ["total", "building", "civil", "public_nominal", "private_nominal"]
     write("output_monthly.csv", ["month"] + cols, [[m] + [out[m].get(c, "") for c in cols] for m in sorted(out)])
 
-    # 3) 지역별 건설수주 (연간 공종별 + 최근 월별 합계)
+    # 3) 지역별 건설수주 (2000년부터, 연간 공종별 + 월별 합계)
+    def once(xs):
+        """2020년분부터는 광주·전남과 통합특별시가 함께 나온다. 두 번 더하지 않게 통합 값이 있는 때는 옛 두 지역을 뺀다."""
+        both = {x["PRD_DE"] for x in xs if x["C1_NM"].strip() == "전남광주통합특별시" and num(x)}
+        return [x for x in xs if not (x["PRD_DE"] in both and x["C1_NM"].strip() in ("광주광역시", "전라남도"))]
+
     ra = collections.defaultdict(float)
-    for x in fetch("101", "DT_1G1B035", "Y", "2015", END, objL1="ALL", objL2="ALL"):
+    for x in once(fetch("101", "DT_1G1B035", "Y", "2000", END, objL1="ALL", objL2="ALL")):
         r = REGION.get(x["C1_NM"].strip())
         if r and num(x):
             ra[(x["PRD_DE"], r, {"0": "전체", "1": "건축", "2": "토목"}[x["C2"]])] += float(x["DT"]) / 100
     ro = collections.defaultdict(float)
-    start_m = str(datetime.date.today().year - 2) + "01"
-    for x in fetch("101", "DT_1G1B035", "M", start_m, END + "12", objL1="ALL", objL2="0"):
+    for x in once(fetch_months("101", "DT_1G1B035", "200001", step=10, objL1="ALL", objL2="0")):
         r = REGION.get(x["C1_NM"].strip())
         if r and num(x):
             ro[(mon(x["PRD_DE"]), r)] += float(x["DT"]) / 100
     rows = [[y, "year", r, area(r), k, round(v)] for (y, r, k), v in sorted(ra.items())]
     rows += [[m, "month", r, area(r), "전체", round(v)] for (m, r), v in sorted(ro.items())]
+    for m in sorted({m for m, _ in ro}):  # 시도 합계가 전국과 맞는지 확인
+        gap = sum(v for (a, r), v in ro.items() if a == m and r != "전국") - ro[(m, "전국")]
+        if abs(gap) > 0.01 * ro[(m, "전국")]:
+            print("시도 합계가 전국과 다름", m, round(gap), file=sys.stderr)
     write("region_orders.csv", ["period", "period_type", "region", "area", "work", "value"], rows)
 
     # 4) 시도별 건축허가 · 착공 연면적 (국토교통부, ㎡ → 천㎡)
     ps = collections.defaultdict(lambda: [0.0, 0.0, False, False])
-    permit = fetch("116", "DT_MLTM_2200", "M", "201801", END + "12", itm="13103792710T1",
+    permit = fetch_months("116", "DT_MLTM_2200", "201101", itm="13103792710T1",
                    objL1="ALL", objL2="13102792710B.0001", objL3="13102792710C.0001",
                    objL4="13102792710D.0002", objL5="13102792710E.0001")
-    start = fetch("116", "DT_MLTM_2202", "M", "201801", END + "12", itm="13103792712T1",
+    start = fetch_months("116", "DT_MLTM_2202", "201101", itm="13103792712T1",
                   objL1="ALL", objL2="13102792712B.0001", objL3="13102792712C.0001",
                   objL4="13102792712D.0002", objL5="13102792712E.0001")
     for i, src in enumerate([permit, start]):
@@ -130,13 +153,22 @@ def main():
                 k = (mon(x["PRD_DE"]), r)
                 ps[k][i] += float(x["DT"]) / 1000
                 ps[k][2 + i] = True
+    # 2010년까지는 시도별 표가 없어 전국 합계만 옛 표(동수별 연면적별)에서 받는다
+    for i, (tbl, c, first) in enumerate([("DT_MLTM_564", "13102871029", "200101"), ("DT_MLTM_562", "13102871028", "200008")]):
+        for x in fetch("116", tbl, "M", first, "201212", itm=c.replace("13102", "13103") + "T1", objL1="ALL", objL2=c + "B.0002", objL3="ALL"):
+            if num(x) and x["C3_NM"].strip() == "합계":
+                k, v = (mon(x["PRD_DE"]), "전국"), float(x["DT"]) / 1000
+                if x["PRD_DE"] < "201101":
+                    ps[k][i], ps[k][2 + i] = v, True
+                elif abs(ps[k][i] / v - 1) > 0.01:  # 두 표가 겹치는 2년으로 같은 통계인지 확인
+                    print("허가·착공 표가 다름", tbl, k[0], round(ps[k][i]), round(v), file=sys.stderr)
     write("permit_start_monthly.csv", ["month", "region", "area", "permit_area", "start_area"],
           [[m, r, area(r), round(v[0], 1) if v[2] else "", round(v[1], 1) if v[3] else ""] for (m, r), v in sorted(ps.items())])
 
     # 5) 건설공사비지수 (2020=100)
     cm = collections.defaultdict(dict)
     key = {"건설": "all", "주거용건물": "residential", "비주거용건물": "nonresidential", "토목건설": "civil"}
-    for x in fetch("397", "DT_39701_A003", "M", "201501", END + "12", itm="16397AAA0",
+    for x in fetch_months("397", "DT_39701_A003", "200001", step=10, itm="16397AAA0",
                    objL1="15397AA2AA+15397AA2AA11+15397AA2AA12+15397AA2AA2+"):
         if num(x) and x["C1_NM"] in key:
             cm[mon(x["PRD_DE"])][key[x["C1_NM"]]] = float(x["DT"])
@@ -145,10 +177,18 @@ def main():
 
     # 6) 주택건설 인허가실적 (국토교통부, 연간, 호 → 천 호)
     hp = collections.defaultdict(dict)
-    for x in fetch("116", "DT_MLTM_626", "Y", "2016", END, objL1="ALL", objL2="ALL", objL3="13102871093C.0001"):
+    for x in fetch("116", "DT_MLTM_626", "Y", "2009", END, objL1="ALL", objL2="ALL", objL3="13102871093C.0001"):
         k = {("총계", "총계"): "total", ("공공부문", "소계"): "public", ("민간부문", "소계"): "private"}.get((x["C1_NM"].strip(), x["C2_NM"].strip()))
         if k and num(x):
             hp[x["PRD_DE"]][k] = round(float(x["DT"]) / 1000, 1)
+    # 공공·민간 구분은 2009년부터라 그 전은 전국 합계(지역별 표)만 넣는다
+    for x in fetch("116", "DT_MLTM_666", "Y", str(FROM), END, objL1="ALL"):
+        if num(x) and x["C1_NM"].strip() == "실적":
+            y, v = x["PRD_DE"], round(float(x["DT"]) / 1000, 1)
+            if y not in hp:
+                hp[y]["total"] = v
+            elif abs(hp[y].get("total", 0) - v) > 0.2:
+                print("인허가 표가 다름", y, hp[y], v, file=sys.stderr)
     write("housing_permits.csv", ["year", "total", "public", "private"],
           [[y, hp[y].get("total", ""), hp[y].get("public", ""), hp[y].get("private", "")] for y in sorted(hp) if "total" in hp[y]])
 
@@ -156,7 +196,7 @@ def main():
     P = "13102136263ACC_ITEM."
     codes = {"10102": "total", "10103": "building", "1010310": "residential", "1010320": "nonresidential", "10104": "civil"}
     iv = collections.defaultdict(dict)
-    for x in fetch("301", "DT_200Y130", "Y", "2018", END, itm="13103136263999",
+    for x in fetch("301", "DT_200Y130", "Y", str(FROM - 1), END, itm="13103136263999",
                    objL1="+".join(P + c for c in codes) + "+"):
         k = codes.get(x["C1"].replace(P, ""))
         if k and num(x):
@@ -164,7 +204,7 @@ def main():
     years = sorted(y for y in iv if "total" in iv[y])
     rows = []
     for i, y in enumerate(years):
-        if y < "2019":
+        if y < str(FROM):
             continue
         d = iv[y]
         prev = iv.get(str(int(y) - 1), {}).get("total")

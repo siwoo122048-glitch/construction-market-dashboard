@@ -1,9 +1,10 @@
 """대한건설협회(국토교통부 위탁) 「종합건설사업자 시공능력평가액 공시」 엑셀을 받아 data/companies/ 에 저장한다.
 
-2017년 이후 5개 업종(토목건축·토목·건축·산업환경설비·조경)의 모든 종합건설사가 대상이다.
+2007년 이후 5개 업종(토목건축·토목·건축·산업환경설비·조경)의 모든 종합건설사가 대상이다.
+2007~2015년은 옛 양식 엑셀, 2016년은 업종별 PDF라 따로 읽는다. 2007년보다 이른 공시는 게시판에 없다.
 공시 파일이 지난번과 같으면 아무것도 하지 않는다. 정정 공시는 파일 주소가 바뀌므로 다시 받는다.
 대표자와 전화번호는 회사 구분에만 쓰고 저장하지 않는다.
-사용: pip install openpyxl && python scripts/fetch_companies.py [--force]
+사용: pip install openpyxl xlrd pymupdf && python scripts/fetch_companies.py [--force]
 """
 import collections
 import csv
@@ -17,11 +18,13 @@ import time
 import urllib.request
 
 import openpyxl
+import pymupdf
+import xlrd
 
 BASE = "https://info.cak.or.kr"
 BOARD = BASE + "/lay1/bbs/S1T10C14/A/4/list.do?rows=10&cpage=%d"
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "companies")
-FIRST_YEAR = 2017  # 이전 연도는 PDF·다른 양식
+FIRST_YEAR = 2007  # 게시판에 있는 가장 이른 공시
 FIELDS = ["토건", "토목", "건축", "산설", "조경"]
 
 
@@ -37,17 +40,22 @@ def get(url, tries=3):
 
 
 def find_files():
-    """게시판에서 연도별 첨부 엑셀 주소를 찾는다. 같은 해가 여럿이면 위(최신) 글을 쓴다."""
+    """게시판에서 연도별 첨부 파일을 찾는다. 같은 해가 여럿이면 위(최신) 글을 쓴다. 2016년만 업종별 PDF 5개다."""
     files = {}
     for page in (1, 2):
         s = get(BOARD % page).decode("utf-8", "replace")
-        for uuid, name in re.findall(r"fnFileView\('attach',\s*'([0-9a-f-]+\.xlsx)'\)\"[^>]*>(.*?)</a>", s, re.S):
+        for uuid, name in re.findall(r"fnFileView\('attach',\s*'([0-9a-f-]+\.(?:xlsx?|pdf))'\)\"[^>]*>(.*?)</a>", s, re.S):
             name = html.unescape(re.sub(r"<[^>]+>", "", name)).strip()
-            m = re.match(r"(20\d\d|\d\d)년도?", name)
+            m = re.match(r"(?:\[[^]]*\]|\d{6}_)?(20\d\d|\d\d)년도?", name)
             if not m or "시공능력평가" not in name:
                 continue
             year = int(m[1]) if len(m[1]) == 4 else 2000 + int(m[1])
-            if year >= FIRST_YEAR:
+            if year < FIRST_YEAR or uuid.endswith(".pdf") != (year == 2016):
+                continue
+            if year == 2016:
+                field = next(f for f in FIELDS if f"({f})" in name)
+                files.setdefault(year, {}).setdefault(field, {"uuid": uuid, "name": name})
+            else:
                 files.setdefault(year, {"uuid": uuid, "name": name})
     return dict(sorted(files.items()))
 
@@ -93,6 +101,94 @@ def parse(year, blob):
         assert count > 100, f"{year} {field}: {count}행뿐"
     assert {r["field"] for r in out} == set(FIELDS), f"{year}: 빠진 업종"
     return out
+
+
+def row(year, field, rank, name, ceo, region, reg, value, work, eng, **more):
+    """옛 양식 한 줄. 구성 항목은 공시에 있을 때만 채운다."""
+    return dict(dict.fromkeys(("perf", "mgmt", "tech", "trust", "civil", "build")), year=year, field=field, rank=rank,
+                name=re.sub(r"\s+", " ", name).strip(), ceo=re.sub(r"\s+", " ", ceo).strip(), region=region.strip(),
+                reg=reg.strip(), value=value, work=work, eng=eng, **more)
+
+
+def parse_old(year, blob):
+    """2007~2015년 엑셀. 열 순서가 해마다 달라 머리글 이름으로 찾는다."""
+    if blob[:2] == b"PK":
+        wb = openpyxl.load_workbook(io.BytesIO(blob), read_only=True, data_only=True)
+        sheets = [(ws.title, ws.iter_rows(values_only=True)) for ws in wb]
+    else:
+        wb = xlrd.open_workbook(file_contents=blob)
+        sheets = [(ws.name, [ws.row_values(i) for i in range(ws.nrows)]) for ws in wb.sheets()]
+    text = lambda v: str(int(v)) if isinstance(v, float) else str(v or "")
+    out = []
+    for title, body in sheets:
+        field = next((f for f in FIELDS if f in title), None)
+        assert field, f"{year}: 모르는 시트 {title}"
+        col, count = None, 0
+        for r in body:
+            h = [re.sub(r"\s", "", str(v or "")) for v in r]
+            if "상호" in h:
+                find = lambda k: next(i for i, v in enumerate(h) if k in v)
+                col = {k: find(v) for k, v in dict(rank="연번", name="상호", ceo="대표자", region="소재지", reg="등록번호",
+                                                   value="시공능력평가액", work="건설공사실적", eng="기술자수").items()}
+            elif col and r[col["name"]] and isinstance(r[col["value"]], (int, float)):
+                g = {k: r[i] for k, i in col.items()}
+                split = dict(civil=num(r[col["value"] + 1]), build=num(r[col["value"] + 2])) if field == "토건" else {}
+                out.append({**row(year, field, num(g["rank"]), text(g["name"]), text(g["ceo"]), text(g["region"]), text(g["reg"]),
+                                  num(g["value"]), num(g["work"]), num(g["eng"])), **split})
+                count += 1
+        assert count > 100, f"{year} {field}: {count}행뿐"
+    assert {r["field"] for r in out} == set(FIELDS), f"{year}: 빠진 업종"
+    return out
+
+
+def parse_2016(field, blob):
+    """2016년 PDF. 글자 위치로 줄과 칸을 나누고, 구성 항목 합계로 검산한다."""
+    out = []
+    phone = re.compile(r"^\(?0\d{1,3}\)?-?\d")
+    for page in pymupdf.open(stream=blob, filetype="pdf"):
+        lines = []
+        for w in sorted(page.get_text("words"), key=lambda w: (w[1] + w[3]) / 2):
+            y = (w[1] + w[3]) / 2
+            if lines and abs(y - lines[-1][0]) < 4:
+                lines[-1][1].append(w)
+            else:
+                lines.append([y, [w]])
+        for _, ws in lines:
+            t = [w[4] for w in sorted(ws)]
+            if not re.fullmatch(r"[\d,]+", t[0]) or len(t) < 9:
+                continue
+            tail = 9 if field == "토건" else 7
+            nums = t[-tail:]
+            assert all(re.fullmatch(r"-?[\d,]+", x) for x in nums), f"2016 {field}: {t}"
+            v = [int(x.replace(",", "")) for x in nums]
+            assert abs(v[0] - sum(v[1:5])) <= 3, f"2016 {field}: 합계가 안 맞음 {t}"
+            left = t[1:-tail]
+            reg = left.pop()
+            if left and phone.match(left[-1]):
+                left.pop()
+            at = next(i for i in range(len(left) - 1, 0, -1) if left[i] in REGIONS)
+            region, who = left[at], [w for w in sorted(ws)][1:1 + at]
+            # 이름 칸과 대표자 칸은 칸 경계(대표자 머리글 왼쪽)로 나눈다
+            edge = CEO_X[field]
+            name = " ".join(w[4] for w in who if (w[0] + w[2]) / 2 < edge)
+            ceo = " ".join(w[4] for w in who if (w[0] + w[2]) / 2 >= edge)
+            assert name, f"2016 {field}: 상호가 없음 {t}"
+            out.append({**row(2016, field, int(t[0].replace(",", "")), name, ceo, region, reg, v[0], v[-2], v[-1]),
+                        **dict(zip(("perf", "mgmt", "tech", "trust"), v[1:5])),
+                        **(dict(civil=v[5], build=v[6]) if field == "토건" else {})})
+    assert len(out) > 100, f"2016 {field}: {len(out)}행뿐"
+    return out
+
+
+REGIONS = set("서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주".split())
+CEO_X = {"토건": 172, "토목": 190, "건축": 190, "산설": 190, "조경": 190}
+
+
+def load(year, f):
+    fetch = lambda f: get(f"{BASE}/download.do?uuid={f['uuid']}")
+    if year == 2016:
+        return [r for field in FIELDS for r in parse_2016(field, fetch(f[field]))]
+    return (parse if year > 2016 else parse_old)(year, fetch(f))
 
 
 def link(rows, bridge=False):
@@ -161,8 +257,8 @@ def main():
     assert list(files) == list(range(FIRST_YEAR, max(files) + 1)), f"빠진 연도: {list(files)}"
     rows = []
     for y, f in files.items():
-        got = parse(y, get(f"{BASE}/download.do?uuid={f['uuid']}"))
-        print(y, len(got), f["name"])
+        got = load(y, f)
+        print(y, len(got), f.get("name", "업종별 PDF 5개"))
         rows += got
     years, last = list(files), max(files)
     comps = link(rows)
