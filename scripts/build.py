@@ -50,8 +50,39 @@ def build_companies():
     print("site/companies.js 생성:", len(comps), "개사", f"{len(out) // 1024}KB")
 
 
+def build_specialty():
+    """data/companies/specialty.csv → site/specialty.js(검색·목록용 최근 두 해)와 site/specialty/N.js(500개사씩 연도별 추이)."""
+    folder = os.path.join(DATA, "companies")
+    years = json.load(open(os.path.join(folder, "specialty_meta.json"), encoding="utf-8"))["years"]
+    rows = list(csv.DictReader(open(os.path.join(folder, "specialty.csv"), encoding="utf-8")))
+    fields = ["철근·콘크리트", "지반조성·포장", "실내건축", "금속·창호·지붕", "도장·습식·방수·석공", "조경식재·시설물",
+              "상·하수도", "구조물해체·비계", "철강구조물", "수중·준설", "승강기·삭도", "철도·궤도"]
+    parts = [sorted({t for r in rows if r["field"] == f for t in r["parts"].split("|") if t}) for f in fields]
+    comps, history = {}, {}
+    for r in rows:
+        f, last = fields.index(r["field"]), years.index(int(r["last_year"]))
+        at = lambda k, i: r[f"{k}_{years[i]}"] if i >= 0 else ""
+        mask = sum(1 << parts[f].index(t) for t in r["parts"].split("|") if t)
+        lic = [f, last, at("value", last), at("value", last - 1), at("work", last), at("work", last - 1), r["engineers"], mask or ""]
+        c = comps.setdefault(r["company_id"], [r["company"], r["region"], [], []])
+        c[2].append(",".join(map(str, lic)))
+        c[3] += [n[5:] for n in r["names"].split("|") if n]
+        history.setdefault(r["company_id"], []).append(
+            [",".join(r[f"{k}_{y}"] for y in years) for k in ("value", "rank", "work")] + [",".join(r[k] for k in ("perf", "mgmt", "tech", "trust"))])
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    out = dump({"years": years, "fields": fields, "parts": parts,
+                "rows": [[n, g, ";".join(ls)] + (["|".join(dict.fromkeys(olds))] if olds else []) for n, g, ls, olds in comps.values()]})
+    os.makedirs(os.path.join(SITE, "specialty"), exist_ok=True)
+    open(os.path.join(SITE, "specialty.js"), "w", encoding="utf-8").write(f"window.SPECIALTY={out};\n")
+    hist = list(history.values())
+    for n in range(0, len(hist), 500):
+        open(os.path.join(SITE, "specialty", f"{n // 500}.js"), "w", encoding="utf-8").write(f"SPECIALTY_PART({n // 500},{dump(hist[n:n + 500])});\n")
+    print("site/specialty.js 생성:", len(comps), "개사", f"{len(out) // 1024}KB")
+
+
 def main():
     build_companies()
+    build_specialty()
     raw = {}
     for f in glob.glob(os.path.join(DATA, "*.csv")) + glob.glob(os.path.join(DATA, "manual", "*.csv")) + [os.path.join(DATA, "lead_lag.json")]:
         name, ext = os.path.splitext(os.path.basename(f))
@@ -106,7 +137,7 @@ const PAGE=__PAGE__;
     d3 = open(os.path.join(ROOT, "vendor", "d3.min.js"), encoding="utf-8").read()
     html = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국내 건설시장 동향 대시보드</title><style>{css}</style><script>{d3}</script><script>{shim}</script></head>
-<body><div id="dash-root"></div><p class="foot">자료: KOSIS(국가데이터처·국토교통부·한국건설기술연구원), 한국은행, 대한건설협회 시공능력평가 공시 · {ko(latest)} 자료까지 반영 · {today.isoformat()} 자동 갱신</p></body></html>"""
+<body><div id="dash-root"></div><p class="foot">자료: KOSIS(국가데이터처·국토교통부·한국건설기술연구원), 한국은행, 대한건설협회·대한전문건설협회 시공능력평가 공시 · {ko(latest)} 자료까지 반영 · {today.isoformat()} 자동 갱신</p></body></html>"""
     os.makedirs(SITE, exist_ok=True)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
     print("site/index.html 생성:", latest, f"{len(html) // 1024}KB")

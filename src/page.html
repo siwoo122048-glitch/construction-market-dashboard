@@ -95,6 +95,12 @@
 .cm .sw.good { background: var(--good); } .cm .sw.bad { background: var(--bad); }
 .cm .tone-key { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12.5px; color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
 @media (max-width: 560px) { .cm .hero { padding: 22px 18px 18px; } .cm .hero h1 { font-size: 27px; } .cm .hero .lede { font-size: 16px; } .cm .hero .lede .pill { font-size: 17px; } .cm .controls { grid-template-columns: 1fr 1fr; padding: 14px; } .cm .controls select { font-size: 14px; padding: 9px 30px 9px 10px; background-position: right 10px center; } .cm .tabs button { padding: 10px 14px; font-size: 14px; } }
+.cm .co-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.cm .co-kind button { font: inherit; text-align: left; background: #fff; border: 2px solid #d5dde7; border-radius: 14px; padding: 12px 16px; cursor: pointer; color: #4a5a6e; }
+.cm .co-kind button:hover { border-color: #8ea3bb; } .cm .co-kind b { display: block; font-size: 17px; color: var(--navy); } .cm .co-kind span { font-size: 13px; }
+.cm .co-kind button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #dce8f5; } .cm .co-kind button[aria-pressed="true"] b { color: #fff; }
+.cm .co-kind button:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+.cm #co-sug li.go { color: var(--navy); font-weight: 600; cursor: pointer; }
 .cm .co-search { position: relative; max-width: 560px; }
 .cm .co-search > svg { position: absolute; left: 14px; top: 14px; width: 20px; height: 20px; fill: none; stroke: var(--navy); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
 .cm .co-search input { box-sizing: border-box; width: 100%; height: 48px; font: inherit; font-size: 16px; color: var(--color-fg); padding: 0 14px 0 44px; border: 1.5px solid #b9c6d6; border-radius: 12px; background: #fff; }
@@ -284,20 +290,25 @@
 
   <section class="panel" role="tabpanel" id="panel-company" aria-labelledby="tab-company" data-panel="company">
   <h2 id="sec-company">회사별 비교</h2>
-  <p class="h2sub">대한건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 종합건설사 전체의 시공능력평가 자료입니다. 맨 위의 조회 조건(기간·공종·발주자)은 이 화면에 적용되지 않습니다.</p>
+  <div class="co-kind" id="co-kind" role="group" aria-label="건설사 종류">
+    <button type="button" data-k="gen" aria-pressed="true"><b>종합건설사</b><span>공사 전체를 맡아 관리하는 회사</span></button>
+    <button type="button" data-k="spec" aria-pressed="false"><b>전문건설업체</b><span>철근·콘크리트, 도장 등 한 분야를 시공하는 회사</span></button>
+  </div>
+  <p class="h2sub" id="co-intro"></p>
 
   <div class="card co-find" id="card-company-find">
     <h3>건설사 찾아서 비교하기</h3>
     <p class="sub">회사 이름을 검색해 최대 5곳까지 나란히 비교합니다. 영문 약자(GS, DL, SK)와 예전 상호로도 찾을 수 있습니다.</p>
     <div class="co-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-      <input type="search" id="co-q" placeholder="회사 이름 입력 (예: 호반건설, GS건설)" autocomplete="off" role="combobox" aria-label="건설사 검색" aria-expanded="false" aria-controls="co-sug" aria-autocomplete="list">
+      <input type="search" id="co-q" placeholder="회사 이름 입력" autocomplete="off" role="combobox" aria-label="건설사 검색" aria-expanded="false" aria-controls="co-sug" aria-autocomplete="list">
       <ul id="co-sug" role="listbox" aria-label="검색 결과" hidden></ul>
     </div>
     <div class="co-chips" id="co-chips"></div>
     <p class="co-msg" id="co-msg" role="status">회사 자료를 불러오는 중입니다.</p>
+    <div id="co-body">
     <div class="co-bar">
-      <label>비교 업종 <select id="co-basis"><option value="">회사별 주력 업종</option></select></label>
+      <label>비교 업종 <select id="co-basis"></select></label>
     </div>
     <p class="co-lead" id="co-lead"></p>
     <p class="note" id="co-mix" hidden>업종이 다른 회사가 섞여 있습니다. 업종마다 평가 금액의 기준이 다르니, 위의 비교 업종에서 하나를 고르면 같은 기준으로 볼 수 있습니다.</p>
@@ -327,13 +338,16 @@
       <div class="tw"><table class="co-cmp"><thead id="co-cmp-h"></thead><tbody id="co-cmp-b"></tbody></table></div>
       <div class="tw"><table class="co-cmp"><thead id="co-part-h"></thead><tbody id="co-part-b"></tbody></table></div>
     </details>
-    <p class="src">출처: 대한건설협회 「종합건설사업자 시공능력평가액 공시」. 회사명은 최근 공시의 상호이며, 같은 등록번호의 예전 상호는 이름 아래에 적었습니다. 합병·분할·면허 양도가 있던 해에는 값이 크게 바뀔 수 있습니다.</p>
+    </div>
+    <p class="src"><span class="co-src"></span> 회사명은 최근 공시의 상호이며, 같은 면허의 예전 상호는 표의 이름 아래에 적었습니다. 합병·분할·면허 양도가 있던 해에는 값이 크게 바뀔 수 있습니다.</p>
   </div>
 
-  <h2>분류별 건설사 목록</h2>
+  <div id="co-rest">
+  <h2 id="co-list-h2">분류별 목록</h2>
   <p class="h2sub" id="co-list-sub">업종, 규모, 본사 지역으로 나눠 봅니다.</p>
   <div class="co-filters">
     <label>업종 <select id="co-field"></select></label>
+    <label id="co-part-l" hidden>주력분야 <select id="co-part"></select></label>
     <label>규모(평가액) <select id="co-size"></select></label>
     <label>본사 지역 <select id="co-region"></select></label>
     <label>정렬 <select id="co-sort"><option value="value">평가액 큰 순</option><option value="up">전년 대비 증가율 높은 순</option><option value="down">전년 대비 감소율 큰 순</option><option value="work">공사실적 큰 순</option><option value="eng">보유 기술인 많은 순</option></select></label>
@@ -354,7 +368,8 @@
     <p class="sub" id="co-top-sub"></p>
     <div class="legend"><span><i class="sw muted"></i>전년</span><span><i class="sw good"></i>올해 증가</span><span><i class="sw bad"></i>올해 감소</span></div>
     <div class="chart" data-draw="company" data-label="조건에 맞는 상위 10개사의 전년과 올해 시공능력평가액 비교"></div>
-    <p class="src">출처: 대한건설협회 「종합건설사업자 시공능력평가액 공시」</p>
+    <p class="src co-src"></p>
+  </div>
   </div>
 
   </section>
@@ -437,8 +452,8 @@
       <li><b>건설기성</b>: 실제로 시공된 공사 실적. 지금 현장의 활동량을 보여줍니다. 기성 자료는 건축·토목 구분만 있어, 세부 공종을 고르면 그 공종이 속한 건축 또는 토목 전체로 비교합니다. 발주자 선택은 기성에 반영되지 않습니다.</li>
       <li><b>건설공사비지수</b>: 공사에 드는 재료·노무·장비 비용의 변화를 2020년 = 100으로 나타낸 지수입니다.</li>
       <li><b>시공능력평가액</b>: 국토교통부가 공사 실적, 경영 상태, 기술 능력, 신인도를 합쳐 매년 7월 말 공시하는 회사별 평가액입니다. 회사가 1건의 공사를 맡을 수 있는 능력을 금액으로 나타낸 것이며 매출이 아닙니다.</li>
-      <li><b>회사별 자료의 범위</b>: 종합건설업 5개 업종(토목건축, 토목, 건축, 산업·환경설비, 조경)입니다. 전문건설업체는 들어 있지 않습니다. 공사실적은 공시 전년도 1년의 금액이고, 규모 구간은 이 사이트가 정한 기준입니다. 한 회사가 업종마다 따로 평가받으므로 업종 간 평가액을 더하면 안 됩니다.</li>
-      <li><b>성장 지수</b>: 회사마다 공시에 처음 나온 해(가장 이르면 2017년)의 평가액을 100으로 놓고 본 값입니다.</li>
+      <li><b>회사별 자료의 범위</b>: 종합건설사는 종합건설업 5개 업종(2017년부터), 전문건설업체는 전문건설업 12개 업종(지금의 업종 체계가 시작된 2021년부터)입니다. 기계설비·가스, 전기, 정보통신, 소방 공사업은 다른 기관이 공시해 들어 있지 않습니다. 전문건설업 순위는 공시에 없어 업종 안에서 평가액 순으로 매겼습니다. 공사실적은 공시 전년도 1년의 금액이고, 규모 구간은 이 사이트가 정한 기준입니다. 한 회사가 업종마다 따로 평가받으므로 업종 간 평가액을 더하면 안 됩니다.</li>
+      <li><b>성장 지수</b>: 회사마다 공시에 처음 나온 해(종합은 가장 이르면 2017년, 전문은 2021년)의 평가액을 100으로 놓고 본 값입니다.</li>
       <li>이 대시보드의 수주는 국가데이터처 「건설경기동향조사」 기준이라, 대한건설협회 「건설수주동향조사」(첫 버전에서 사용)보다 금액이 작습니다. 조사 대상 업체가 다르기 때문입니다.</li>
       <li>2026년 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. 2026년 11월 이후를 고르면 가장 최근 달(10월)로 계산합니다.</li>
       <li>원자료는 KOSIS OpenAPI로 2026년 12월 18일에 받은 파일입니다. 새 달 자료는 파일을 다시 받아 올려야 반영됩니다.</li>
@@ -936,12 +951,19 @@
 </script>
 
 <script>
-// 회사별 탭: 검색·비교, 분류별 목록. 자료(companies.js)는 탭을 처음 열 때 불러온다.
+// 회사별 탭: 종합건설사와 전문건설업체의 검색·비교, 분류별 목록. 자료는 탭을 처음 열 때 종류별로 불러온다.
 (function () {
   const { f1, f0, sg, col, pct, pctTxt, tone, charts } = window.CM;
   const $ = (id) => document.getElementById(id);
-  const FIELD = ['토목건축', '토목', '건축', '산업·환경설비', '조경'];
-  const SIZE = [['1조원 이상', 1e6], ['3천억–1조원', 3e5], ['1천억–3천억원', 1e5], ['300억–1천억원', 3e4], ['100억–300억원', 1e4], ['100억원 미만', -Infinity]];
+  const KIND = {
+    gen: { name: '종합건설사', src: 'companies.js', suffix: '공사업', field: ['토목건축', '토목', '건축', '산업·환경설비', '조경'], min: 1e4, minT: '100억원', hint: '회사 이름 입력 (예: 호반건설, GS건설)',
+      size: [['1조원 이상', 1e6], ['3천억–1조원', 3e5], ['1천억–3천억원', 1e5], ['300억–1천억원', 3e4], ['100억–300억원', 1e4], ['100억원 미만', -Infinity]],
+      intro: '대한건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 종합건설사 전체의 시공능력평가 자료입니다.', cite: '출처: 대한건설협회 「종합건설사업자 시공능력평가액 공시」.' },
+    spec: { name: '전문건설업체', src: 'specialty.js', suffix: ' 업종', min: 1e3, minT: '10억원', hint: '회사 이름 입력 (예: 삼호개발)',
+      size: [['500억원 이상', 5e4], ['100억–500억원', 1e4], ['50억–100억원', 5e3], ['20억–50억원', 2e3], ['10억–20억원', 1e3], ['10억원 미만', -Infinity]],
+      intro: '대한전문건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 전문건설업체 전체의 시공능력평가 자료입니다. 종합건설사와는 평가하는 업종이 달라 따로 비교합니다.', cite: '출처: 대한전문건설협회 「전문건설업 시공능력평가 공시」.' }
+  };
+  let kind = 'gen', K = KIND.gen, FIELD = K.field, SIZE = K.size;
   const MAX = 5, PER = 20;
   let Y, N, all, listed; // Y: 연도 목록, N: 마지막 연도 위치, all: 모든 회사, listed: 최근 공시에 있는 회사
   let picks = [], focus = null, metric = 'value', basis = '', page = 0, sug = [], act = -1;
@@ -951,24 +973,52 @@
   const key = (s) => s.toLowerCase().replace(/주식회사|유한회사|\(주\)|\(유\)|㈜/g, '').replace(/&/g, '앤').replace(/[a-z]/g, (c) => LET[c]).replace(/[^0-9가-힣]/g, '');
   const short = (s) => s.replace(/주식회사|유한회사|\(주\)|\(유\)|㈜/g, '').trim() || s;
 
-  function prepare(D) {
-    Y = D.years; N = Y.length - 1;
-    const nums = (s) => s.split(',').map((v) => (v === '' ? null : +v));
-    all = D.rows.map(([name, region, lic], id) => {
-      const ls = lic.map(([f, v, r, w, parts, names]) => ({ f, value: nums(v), rank: nums(r), work: nums(w), parts: nums(parts), names: names ? names.split('|').map((x) => [x.slice(0, 4), x.slice(5)]) : [] }));
-      const lastOf = (l) => d3.greatest(d3.range(Y.length), (i) => (l.value[i] == null ? -1 : i));
-      ls.forEach((l) => { l.last = lastOf(l); });
+  // 종류별 자료 형식이 다르다. 전문건설업체는 회사가 많아 최근 두 해만 먼저 받고, 연도별 추이는 비교할 때 따로 받는다.
+  function finish(rows) {
+    all = rows.map(({ name, region, ls, olds }, id) => {
       ls.sort((a, b) => b.last - a.last || a.f - b.f); // 같은 업종 면허를 새로 받은 회사는 최근 것을 쓴다
-      const last = d3.max(ls, (l) => l.last);
-      const main = d3.greatest(ls.filter((l) => l.last === last), (l) => l.value[last]);
-      const olds = [...new Set(ls.flatMap((l) => l.names.map((x) => x[1])))].filter((x) => key(x) !== key(name));
-      return { id, name: short(name), region, ls, main, last, olds, k: key(name), ok: olds.map(key) };
+      const last = d3.max(ls, (l) => l.last), main = d3.greatest(ls.filter((l) => l.last === last), (l) => l.value[last]), k = key(name);
+      olds = [...new Set(olds)].filter((x) => key(x) !== k);
+      return { id, name: short(name), region, ls, main, last, olds, k, ok: olds.map(key), full: kind === 'gen' };
     });
     listed = all.filter((c) => c.last === N);
   }
+  function prepareSpec(D) {
+    Y = D.years; N = Y.length - 1; K.field = FIELD = D.fields; K.parts = D.parts;
+    const rows = D.rows.map(([name, region, lic, olds]) => ({ name, region, olds: olds ? olds.split('|') : [], ls: lic.split(';').map((t, i) => {
+      const [f, last, v, pv, w, pw, eng, mask] = t.split(',').map((x) => (x === '' ? null : +x)), value = Array(N + 1).fill(null), work = value.slice(), rank = value.slice();
+      value[last] = v; work[last] = w; if (last) { value[last - 1] = pv; work[last - 1] = pw; }
+      return { i, f, last, value, work, rank, parts: [null, null, null, null, eng], mask: mask || 0, names: [] };
+    }) }));
+    // 순위는 업종 안에서 평가액 순. 최근 두 해는 여기서 매기고 나머지는 추이 자료에 들어 있다.
+    const lic = rows.flatMap((r) => r.ls);
+    [N, N - 1].forEach((y) => d3.group(lic.filter((l) => l.value[y] != null), (l) => l.f).forEach((g) => { g.sort((a, b) => b.value[y] - a.value[y]).forEach((l, i) => { l.rank[y] = i && g[i - 1].value[y] === l.value[y] ? g[i - 1].rank[y] : i + 1; }); }));
+    finish(rows);
+  }
+  const shards = {};
+  window.SPECIALTY_PART = (n, rows) => { shards[n].rows = rows; };
+  function history(c) { // 전문건설업체 한 곳의 연도별 값 채우기
+    if (c.full) return Promise.resolve();
+    const n = Math.floor(c.id / 500), s = shards[n] || (shards[n] = {});
+    s.p = s.p || script('specialty/' + n + '.js').catch((e) => { s.p = null; throw e; });
+    return s.p.then(() => { const nums = (t) => t.split(',').map((v) => (v === '' ? null : +v)), h = s.rows[c.id % 500]; c.ls.forEach((l) => { const [v, r, w, q] = h[l.i].map(nums); l.value = v; l.rank = r; l.work = w; l.parts = q.concat(l.parts[4]); }); c.full = true; });
+  }
+  function script(src) {
+    return new Promise((ok, no) => { const e = document.createElement('script'); e.src = src + '?v=' + new Date().toISOString().slice(0, 10); e.onload = ok; e.onerror = () => { e.remove(); no(new Error(src)); }; document.head.appendChild(e); });
+  }
+
+  function prepareGen(D) {
+    Y = D.years; N = Y.length - 1;
+    const nums = (s) => s.split(',').map((v) => (v === '' ? null : +v));
+    finish(D.rows.map(([name, region, lic]) => {
+      const ls = lic.map(([f, v, r, w, parts, names]) => ({ f, value: nums(v), rank: nums(r), work: nums(w), parts: nums(parts), names: names ? names.split('|').map((x) => x.slice(5)) : [] }));
+      ls.forEach((l) => { l.last = d3.greatest(d3.range(Y.length), (i) => (l.value[i] == null ? -1 : i)); });
+      return { name, region, ls, olds: ls.flatMap((l) => l.names) };
+    }));
+  }
 
   // ---------- 표시 ----------
-  const money = (v) => (v == null ? '—' : v >= 1e6 ? f1(v / 1e6) + '조원' : v > 0 && v < 50 ? '1억원 미만' : f0(Math.round(v / 100)) + '억원');
+  const money = (v) => (v == null ? '—' : v >= 1e6 ? f1(v / 1e6) + '조원' : v > 0 && v < 10 ? '1천만원 미만' : (v && Math.abs(v) < 1e4 ? f1(v / 100) : f0(Math.round(v / 100))) + '억원');
   const unitOf = (mx) => (mx >= 1e6 ? [1e6, '조원'] : [100, '억원']);
   const sizeOf = (v) => SIZE.findIndex((s) => v >= s[1]);
   function cell(tr, t, cls) { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; tr.appendChild(c); return c; }
@@ -983,8 +1033,12 @@
     const i = picks.findIndex((p) => p.c === c);
     if (i >= 0) { if (focus === c) focus = null; picks.splice(i, 1); say(''); }
     else if (picks.length >= MAX) say('한 번에 ' + MAX + '곳까지 비교할 수 있습니다. 위의 회사 이름을 눌러 하나를 빼고 다시 고르세요.');
-    else { picks.push({ c, color: d3.range(MAX).find((k) => !picks.some((p) => p.color === k)) }); say(''); }
+    else { picks.push({ c, color: d3.range(MAX).find((k) => !picks.some((p) => p.color === k)) }); say(''); fill(); }
     drawPicks(); drawList();
+  }
+  function fill() { // 추이 자료가 아직 없는 회사는 받아서 다시 그린다
+    const todo = picks.filter((p) => !p.c.full), k0 = kind; if (!todo.length) return;
+    Promise.all(todo.map((p) => history(p.c))).then(() => { if (kind === k0) drawPicks(); }, () => { if (kind === k0) say('연도별 추이를 불러오지 못했습니다. 인터넷 연결을 확인하고 회사를 다시 골라 주세요.'); });
   }
   // 이름이 같은 회사가 많아, 겹치면 지역을 붙인다
   const label = (c) => (picks.some((p) => p.c !== c && p.c.name === c.name) ? c.name + ' (' + c.region + ')' : c.name);
@@ -1003,7 +1057,7 @@
       const n = cell(tr, ''), i = document.createElement('i'); i.style.background = col(p.color); n.append(i, label(c));
       small(n, c.region + (c.olds.length ? ' · 예전 상호: ' + c.olds.map(short).join(', ') : ''));
       tb.appendChild(tr);
-      if (!l) { const e = cell(tr, FIELD[+basis] + '공사업 공시 기록이 없습니다.'); e.colSpan = 8; return; }
+      if (!l) { const e = cell(tr, FIELD[+basis] + K.suffix + ' 공시 기록이 없습니다.'); e.colSpan = 8; return; }
       cell(tr, FIELD[l.f]);
       if (l.last < N) { const e = cell(tr, y + '년 공시에 없음 · 마지막 ' + Y[l.last] + '년 ' + money(l.value[l.last]) + ' (' + l.rank[l.last] + '위)'); e.colSpan = 7; return; }
       const v = l.value, f = v.findIndex((q) => q > 0);
@@ -1015,7 +1069,7 @@
       cell(tr, money(l.work[N]), 'num'); yoyCell(tr, pct(l.work[N], l.work[N - 1]));
       cell(tr, l.parts[4] == null ? '—' : f0(l.parts[4]) + '명', 'num');
       const t2 = document.createElement('tr'); cell(t2, label(c)); cell(t2, FIELD[l.f]);
-      l.parts.slice(0, 4).concat(v[N]).forEach((q) => cell(t2, q == null ? '—' : f0(Math.round(q / 100)) + '억원', 'num')); pb.appendChild(t2);
+      l.parts.slice(0, 4).concat(v[N]).forEach((q) => cell(t2, q == null ? '—' : (Math.abs(v[N]) < 1e4 ? f1(q / 100) : f0(Math.round(q / 100))) + '억원', 'num')); pb.appendChild(t2);
     });
     drawMetrics(); drawStack(); drawLegend();
     dash.draw('co-chart');
@@ -1056,12 +1110,12 @@
       if (up.length > 1) t += up[0].v > 0 ? ' 1년 사이 가장 많이 늘어난 곳은 ' + label(up[0].a.c) + '(' + sg(up[0].v) + '%)입니다.' : ' 1년 사이 평가액이 늘어난 곳은 없습니다.';
     }
     const out = picks.filter((p) => !A.some((a) => a.c === p.c)).map((p) => label(p.c));
-    if (out.length) t += (t ? ' ' : '') + out.join(', ') + ': ' + (basis === '' ? y + '년 공시에 없어' : y + '년 ' + FIELD[+basis] + '공사업 공시에 없어') + ' 막대 비교에서 뺐습니다.';
+    if (out.length) t += (t ? ' ' : '') + out.join(', ') + ': ' + (basis === '' ? y + '년 공시에 없어' : y + '년 ' + FIELD[+basis] + K.suffix + ' 공시에 없어') + ' 막대 비교에서 뺐습니다.';
     $('co-lead').textContent = t;
     $('co-mix').hidden = new Set(A.map((a) => a.l.f)).size < 2;
   }
   function drawStack() {
-    const NM = ['공사실적', '경영', '기술능력', '신인도'], A = picks.map((p) => [p.c, licOf(p.c, basis)]).filter(([, l]) => l && l.last === N && l.value[N] > 0);
+    const NM = ['공사실적', '경영', '기술능력', '신인도'], A = picks.map((p) => [p.c, licOf(p.c, basis)]).filter(([c, l]) => c.full && l && l.last === N && l.value[N] > 0);
     $('co-mixbox').hidden = !A.length;
     $('co-stack').replaceChildren(...A.map(([c, l]) => {
       const q = l.parts.slice(0, 4), pos = q.map((v) => Math.max(0, v || 0)), tot = d3.sum(pos) || 1;
@@ -1126,8 +1180,9 @@
       b.textContent = money(c.main.value[c.last]); small(b, c.last === N ? FIELD[c.main.f] + ' ' + f0(c.main.rank[N]) + '위' : Y[c.last] + '년까지 공시');
       li.append(a, b); li.addEventListener('pointerdown', (e) => { e.preventDefault(); choose(c); }); return li;
     }));
-    const foot = !sug.length ? '맞는 종합건설사가 없습니다. 전문건설업체는 이 자료에 없습니다.' : res.length > 30 ? '모두 ' + f0(res.length) + '곳입니다. 이름을 더 입력하면 좁혀집니다.' : '';
+    const other = kind === 'gen' ? 'spec' : 'gen', foot = !sug.length ? '맞는 ' + K.name + '가 없습니다.' : res.length > 30 ? '모두 ' + f0(res.length) + '곳입니다. 이름을 더 입력하면 좁혀집니다.' : '';
     if (foot) { const li = document.createElement('li'); li.className = 'none'; li.textContent = foot; box.appendChild(li); }
+    if (sug.length < 5) { const li = document.createElement('li'); li.className = 'go'; li.textContent = KIND[other].name + '에서 “' + q.value.trim() + '” 찾기 →'; li.addEventListener('pointerdown', (e) => { e.preventDefault(); swap(other); }); box.appendChild(li); }
     box.hidden = false; box.scrollTop = 0; q.setAttribute('aria-expanded', 'true'); mark();
   }
   q.addEventListener('input', suggest); q.addEventListener('focus', suggest); q.addEventListener('blur', close);
@@ -1144,24 +1199,26 @@
   let rows = [];
   function drawList() {
     const F = $('co-field').value, sz = $('co-size').value, rg = $('co-region').value, sort = $('co-sort').value, y = Y[N];
-    const base = listed.map((c) => ({ c, l: licOf(c, F) })).filter((r) => r.l && r.l.last === N).map((r) => ({ ...r, v: r.l.value[N], g: pct(r.l.value[N], r.l.value[N - 1]) }));
+    const ps = F !== '' && K.parts ? K.parts[+F] : [], pt = ps.length ? $('co-part').value : '';
+    $('co-part-l').hidden = !ps.length;
+    const base = listed.map((c) => ({ c, l: licOf(c, F) })).filter((r) => r.l && r.l.last === N && (pt === '' || r.l.mask & (1 << +pt))).map((r) => ({ ...r, v: r.l.value[N], g: pct(r.l.value[N], r.l.value[N - 1]) }));
     const inS = (r) => sz === '' || sizeOf(r.v) === +sz, inR = (r) => rg === '' || r.c.region === rg;
     dist('co-by-size', SIZE.map((s, i) => [s[0], String(i)]), base.filter(inR), (r) => String(sizeOf(r.v)), 'co-size');
     dist('co-by-region', d3.groupSort(base, (g) => -d3.sum(g, (r) => r.v), (r) => r.c.region).map((x) => [x, x]), base.filter(inS), (r) => r.c.region, 'co-region');
     const sel = base.filter((r) => inS(r) && inR(r));
     const growth = sort === 'up' || sort === 'down';
-    rows = growth ? sel.filter((r) => r.g != null && r.l.value[N - 1] >= 1e4) : sel.slice();
+    rows = growth ? sel.filter((r) => r.g != null && r.l.value[N - 1] >= K.min) : sel.slice();
     const by = { value: (r) => -r.v, up: (r) => -r.g, down: (r) => r.g, work: (r) => -(r.l.work[N] || 0), eng: (r) => -(r.l.parts[4] || 0) }[sort];
     rows = d3.sort(rows, by);
     const pages = Math.max(1, Math.ceil(rows.length / PER)); page = Math.min(page, pages - 1);
-    const fn = F === '' ? '모든 업종' : FIELD[+F] + '공사업', cond = [fn].concat(sz === '' ? [] : SIZE[+sz][0], rg === '' ? [] : rg + ' 본사').join(' · ');
-    $('co-list-sub').textContent = y + '년 공시 종합건설사 ' + f0(listed.length) + '곳을 업종, 규모, 본사 지역으로 나눠 봅니다.';
+    const fn = F === '' ? '모든 업종' : FIELD[+F] + K.suffix, cond = [fn].concat(pt === '' ? [] : K.parts[+F][+pt], sz === '' ? [] : SIZE[+sz][0], rg === '' ? [] : rg + ' 본사').join(' · ');
+    $('co-list-sub').textContent = y + '년 공시 ' + K.name + ' ' + f0(listed.length) + '곳을 업종, 규모, 본사 지역으로 나눠 봅니다.';
     $('co-list-title').textContent = cond + ': ' + f0(rows.length) + '곳';
-    $('co-list-note').textContent = (F === '' ? '회사마다 평가액이 가장 큰 업종을 기준으로 보여줍니다. ' : '') + (growth ? '증감률 정렬은 전년 평가액이 100억원 이상인 회사만 보여줍니다. ' : '') + '비교 버튼을 누르면 위 그래프에 추가됩니다.';
+    $('co-list-note').textContent = (F === '' ? '회사마다 평가액이 가장 큰 업종을 기준으로 보여줍니다. ' : '') + (pt === '' ? '' : '평가액과 순위는 ' + FIELD[+F] + ' 업종 전체 기준입니다. ') + (growth ? '증감률 정렬은 전년 평가액이 ' + K.minT + ' 이상인 회사만 보여줍니다. ' : '') + '비교 버튼을 누르면 위 그래프에 추가됩니다.';
     head('co-list-h', [['업종 순위'], ['회사'], ['본사'], [y + '년 평가액', 1], ['전년 대비', 1], [(y - 1) + '년 공사실적', 1], ['보유 기술인', 1], ['']]);
     $('co-list-b').replaceChildren(...rows.slice(page * PER, (page + 1) * PER).map((r) => {
       const tr = document.createElement('tr'); cell(tr, (F === '' ? FIELD[r.l.f] + ' ' : '') + f0(r.l.rank[N]) + '위');
-      const n = cell(tr, r.c.name); const o = r.c.ls.filter((l) => l !== r.l && l.last === N); if (o.length) small(n, '다른 업종: ' + o.map((l) => FIELD[l.f]).join(', '));
+      const n = cell(tr, r.c.name); const o = r.c.ls.filter((l) => l !== r.l && l.last === N); if (o.length) small(n, '다른 업종: ' + FIELD[o[0].f] + (o.length > 1 ? ` 외 ${o.length - 1}개` : ''));
       cell(tr, r.c.region); cell(tr, money(r.v), 'num'); yoyCell(tr, r.g); cell(tr, money(r.l.work[N]), 'num'); cell(tr, r.l.parts[4] == null ? '—' : f0(r.l.parts[4]) + '명', 'num');
       const on = picks.some((p) => p.c === r.c), b = document.createElement('button'); b.type = 'button'; b.className = 'co-add'; b.textContent = on ? '비교 중' : '비교'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', r.c.name + (on ? ' 비교에서 빼기' : ' 비교에 추가'));
       b.addEventListener('click', () => { const full = !on && picks.length >= MAX; toggle(r.c); if (full) $('co-chips').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
@@ -1190,27 +1247,55 @@
       b.append(a, m, z); b.addEventListener('click', () => { $(ctl).value = $(ctl).value === v ? '' : v; page = 0; drawList(); }); return b;
     }));
   }
-  ['co-field', 'co-size', 'co-region', 'co-sort'].forEach((id) => $(id).addEventListener('change', () => { page = 0; drawList(); }));
-  $('co-reset').addEventListener('click', () => { $('co-field').value = '0'; $('co-size').value = ''; $('co-region').value = ''; $('co-sort').value = 'value'; page = 0; drawList(); });
+  function setParts() { const F = $('co-field').value, ps = F !== '' && K.parts ? K.parts[+F] : []; opts('co-part', [['전체', '']].concat(ps.map((t, i) => [t, i]))); }
+  $('co-field').addEventListener('change', setParts);
+  ['co-field', 'co-part', 'co-size', 'co-region', 'co-sort'].forEach((id) => $(id).addEventListener('change', () => { page = 0; drawList(); }));
+  $('co-reset').addEventListener('click', () => { $('co-field').value = '0'; $('co-size').value = ''; $('co-region').value = ''; $('co-sort').value = 'value'; setParts(); page = 0; drawList(); });
   $('co-prev').addEventListener('click', () => { page--; drawList(); }); $('co-next').addEventListener('click', () => { page++; drawList(); });
 
-  // ---------- 자료 불러오기 ----------
-  let loading = false;
+  // ---------- 자료 불러오기와 종합·전문 전환 ----------
+  const saved = {}; // 종류별로 고른 회사와 조건을 기억한다
   function opts(id, list) { $(id).replaceChildren(...list.map(([t, v]) => new Option(t, v))); }
-  function load() {
-    if (loading) return; loading = true;
-    say('회사 자료를 불러오는 중입니다.');
-    const s = document.createElement('script'); s.src = 'companies.js?v=' + new Date().toISOString().slice(0, 10);
-    s.onerror = () => { loading = false; s.remove(); say('회사 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 이 탭을 다시 눌러 주세요.'); };
-    s.onload = () => {
-      prepare(window.COMPANIES); window.COMPANIES = null;
-      opts('co-field', FIELD.map((f, i) => [f, i]).concat([['모든 업종', '']])); opts('co-size', [['전체', '']].concat(SIZE.map((x, i) => [x[0], i]))); opts('co-region', [['전국', '']].concat([...new Set(listed.map((c) => c.region))].sort().map((r) => [r, r])));
-      FIELD.forEach((f, i) => $('co-basis').add(new Option(f, i)));
-      $('co-tables').open = window.innerWidth > 900;
-      say(''); picks = d3.sort(listed.filter((c) => c.main.f === 0), (c) => -c.main.value[N]).slice(0, 3).map((c, i) => ({ c, color: i })); drawPicks(); drawList(); if (document.activeElement === q) suggest();
-    };
-    document.head.appendChild(s);
+  const CTL = ['co-basis', 'co-field', 'co-part', 'co-size', 'co-region', 'co-sort'];
+  function labels() {
+    [...$('co-kind').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === kind));
+    $('co-intro').textContent = K.intro + ' 맨 위의 조회 조건(기간·공종·발주자)은 이 화면에 적용되지 않습니다.';
+    q.placeholder = K.hint; $('co-list-h2').textContent = '분류별 ' + K.name + ' 목록';
+    document.querySelectorAll('.cm .co-src').forEach((e) => { e.textContent = K.cite; });
   }
+  function show(v) {
+    opts('co-basis', [['회사별 주력 업종', '']].concat(FIELD.map((f, i) => [f, i])));
+    opts('co-field', FIELD.map((f, i) => [f, i]).concat([['모든 업종', '']]));
+    opts('co-size', [['전체', '']].concat(SIZE.map((x, i) => [x[0], i]))); opts('co-region', [['전국', '']].concat([...new Set(listed.map((c) => c.region))].sort().map((r) => [r, r])));
+    if (v) { $('co-field').value = v.ctl[1]; } setParts(); if (v) CTL.forEach((id, i) => { $(id).value = v.ctl[i]; }); else $('co-sort').value = 'value';
+    basis = $('co-basis').value;
+    picks = v ? v.picks : d3.sort(listed.filter((c) => c.main.f === 0), (c) => -c.main.value[N]).slice(0, 3).map((c, i) => ({ c, color: i }));
+    say(''); fill(); drawPicks(); drawList(); if (document.activeElement === q) suggest();
+  }
+  function load() {
+    if (K.wait) return; const k0 = kind; KIND[k0].wait = true;
+    say(K.name + ' 자료를 불러오는 중입니다.');
+    script(K.src).then(() => {
+      KIND[k0].wait = false; if (kind !== k0) return; // 받는 사이 다른 종류로 바꿨으면 다시 열 때 쓴다
+      ready();
+    }, () => { KIND[k0].wait = false; if (kind === k0) say('회사 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 위의 ' + K.name + ' 버튼을 다시 눌러 주세요.'); });
+  }
+  function ready() {
+    if (kind === 'gen') { prepareGen(window.COMPANIES); window.COMPANIES = null; } else { prepareSpec(window.SPECIALTY); window.SPECIALTY = null; }
+    $('co-body').hidden = false; $('co-rest').hidden = false; show();
+  }
+  function swap(k) {
+    if (k === kind && all) return;
+    if (all) saved[kind] = { Y, N, all, listed, picks, page, ctl: CTL.map((id) => $(id).value) };
+    kind = k; K = KIND[k]; FIELD = K.field; SIZE = K.size; focus = null; close(); labels();
+    const v = saved[k]; all = null; page = 0; picks = [];
+    if (v) { ({ Y, N, all, listed, page } = v); show(v); return; }
+    $('co-chips').replaceChildren(); $('co-body').hidden = true; $('co-rest').hidden = true;
+    if (k === 'gen' ? window.COMPANIES : window.SPECIALTY) ready(); else load();
+  }
+  $('co-kind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) swap(b.dataset.k); });
+  $('co-tables').open = window.innerWidth > 900;
+  labels();
 })();
 </script>
 

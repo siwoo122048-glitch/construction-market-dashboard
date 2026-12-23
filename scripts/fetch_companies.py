@@ -95,14 +95,34 @@ def parse(year, blob):
     return out
 
 
-def link(rows):
-    """면허(업종+등록번호)를 연도끼리 잇고, 마지막으로 공시된 해에 상호·대표자·소재지가 같은 면허를 한 회사로 묶는다."""
+def link(rows, bridge=False):
+    """면허(업종+등록번호)를 연도끼리 잇고, 마지막으로 공시된 해에 상호·대표자·소재지가 같은 면허를 한 회사로 묶는다.
+
+    bridge: 등록관청이 바뀌면 등록번호가 새로 나오는 전문건설업용. 끊긴 면허와 새 면허의 상호와 대표자(또는 전화번호)가
+    같고 그런 짝이 하나뿐이면 같은 면허로 잇는다.
+    """
     dup = collections.Counter((r["year"], r["field"], r["reg"]) for r in rows)
     shared = {(f, g) for (_, f, g), n in dup.items() if n > 1}
     lic = collections.defaultdict(dict)
     for r in rows:
         key = (r["field"], r["reg"]) + ((norm(r["name"]),) if (r["field"], r["reg"]) in shared else ())
         lic[key].setdefault(r["year"], r)
+    if bridge:
+        years = sorted({r["year"] for r in rows})
+        # 바로 다음 해로 이어지는 짝부터 찾고, 마지막에 몇 해 건너뛴 짝을 찾는다
+        for y in years[1:] + [None]:
+            for who in ("ceo", "phone"):
+                tail, start = collections.defaultdict(list), collections.defaultdict(list)
+                for k, ys in lic.items():
+                    a, z = ys[min(ys)], ys[max(ys)]
+                    if z[who] and (z["year"] == y - 1 if y else z["year"] < years[-1]):
+                        tail[(k[0], norm(z["name"]), z[who])].append(k)
+                    if a[who] and (a["year"] == y if y else True):
+                        start[(k[0], norm(a["name"]), a[who])].append(k)
+                for key, ks in tail.items():
+                    new = [k for k in start.get(key, []) if k not in ks]
+                    if len(ks) == len(new) == 1 and min(lic[new[0]]) > max(lic[ks[0]]):
+                        lic[new[0]] = {**lic.pop(ks[0]), **lic[new[0]]}
     ident = collections.defaultdict(list)
     for k, ys in lic.items():
         for y, r in ys.items():
