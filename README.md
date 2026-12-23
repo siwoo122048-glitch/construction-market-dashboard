@@ -1,6 +1,6 @@
 # 국내 건설시장 동향 대시보드
 
-KOSIS 공식 통계로 건설수주·기성·건축허가·착공·공사비지수를 기간·공종·발주자·지역별로 비교하고, 수주→기성 시차로 앞으로의 동향을 가늠하는 대시보드입니다. GitHub Actions가 매달 KOSIS에서 자료를 새로 받아 GitHub Pages에 다시 올립니다.
+KOSIS 공식 통계로 건설수주·기성·건축허가·착공·공사비지수를 기간·공종·발주자·지역별로 비교하고, 수주→기성 시차로 앞으로의 동향을 가늠하는 대시보드입니다. GitHub Actions가 매달 KOSIS에서 자료를 새로 받아 GitHub Pages에 다시 올립니다. KOSIS는 GitHub 서버 주소에 따라 접속이 막힐 때가 있어서, 막히면 새 서버에서 최대 3번까지 다시 받습니다(`.github/workflows/kosis.yml`).
 
 ## 구조
 - `scripts/fetch_kosis.py`: KOSIS OpenAPI에서 자료를 받아 `data/*.csv`로 저장 (인증키는 `KOSIS_API_KEY` 환경변수)

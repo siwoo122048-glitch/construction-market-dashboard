@@ -1,0 +1,49 @@
+name: KOSIS 자료 받기 (서버 한 대)
+
+# update.yml이 불러 씁니다. KOSIS는 GitHub 서버 주소에 따라 접속이 막힐 때가 있어서,
+# 막히면 실패로 끝내지 않고 ok=false를 돌려주고 다음 서버가 다시 시도하게 합니다.
+on:
+  workflow_call:
+    secrets:
+      KOSIS_API_KEY:
+        required: true
+    outputs:
+      ok:
+        description: 자료를 끝까지 받았으면 true
+        value: ${{ jobs.fetch.outputs.ok }}
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ok: ${{ steps.get.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: get
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: |
+          # 막힌 서버는 연결 단계에서 바로 드러나므로, 짧게 두 번만 확인하고 넘깁니다.
+          if ! curl -sS -o /dev/null -m 20 --retry 1 --retry-all-errors --retry-delay 5 https://kosis.kr/openapi/; then
+            echo "::warning::이 서버에서는 KOSIS에 접속되지 않습니다."
+          elif ! timeout 300 python scripts/fetch_kosis.py; then
+            echo "::warning::KOSIS 자료를 끝까지 받지 못했습니다."
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.get.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kosis-data
+          path: |
+            data/*.csv
+            data/fetched.txt
+          if-no-files-found: error
+          retention-days: 1
