@@ -64,7 +64,8 @@ def main():
     n1, n12 = add_months(latest, 1), add_months(latest, 12)
     full_years = [y for y in sorted({m[:4] for m in proj}) if sum(1 for m in proj if m[:4] == y) == 12]
     far = full_years[-1] if full_years else proj[-1][:4]
-    today = datetime.date.today()
+    # KOSIS 자료를 마지막으로 받은 날 (fetch_kosis.py 가 기록)
+    today = datetime.date.fromisoformat(open(os.path.join(DATA, "fetched.txt"), encoding="utf-8").read().strip())
 
     s = open(os.path.join(ROOT, "src", "page.html"), encoding="utf-8").read()
     s = sub(s, "KOSIS 월별 자료는 2026년 10월까지 반영", f"KOSIS 월별 자료는 {ko(latest)}까지 반영")
