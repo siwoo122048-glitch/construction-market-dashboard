@@ -19,24 +19,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # KOSIS 접속이 막힌 서버에 걸리면 새 서버에서 다시 받습니다 (최대 3대).
+  kosis1:
+    name: KOSIS 1차
+    uses: ./.github/workflows/kosis.yml
+    secrets:
+      KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+  kosis2:
+    name: KOSIS 2차
+    needs: kosis1
+    if: ${{ !cancelled() && needs.kosis1.outputs.ok != 'true' }}
+    uses: ./.github/workflows/kosis.yml
+    secrets:
+      KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+  kosis3:
+    name: KOSIS 3차
+    needs: [kosis1, kosis2]
+    if: ${{ !cancelled() && needs.kosis1.outputs.ok != 'true' && needs.kosis2.outputs.ok != 'true' }}
+    uses: ./.github/workflows/kosis.yml
+    secrets:
+      KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+
   update:
+    needs: [kosis1, kosis2, kosis3]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    env:
+      KOSIS_OK: ${{ needs.kosis1.outputs.ok == 'true' || needs.kosis2.outputs.ok == 'true' || needs.kosis3.outputs.ok == 'true' }}
     steps:
+      - name: KOSIS 결과 확인
+        # 코드를 고쳐 올린 경우에는 KOSIS가 안 열려도 저장된 자료로 배포합니다.
+        # 정기·수동 갱신에서는 실패로 끝내 알림이 가게 합니다.
+        if: env.KOSIS_OK != 'true'
+        run: |
+          [ "$GITHUB_EVENT_NAME" = push ] || { echo "::error::서버 3대 모두 KOSIS에서 자료를 받지 못했습니다."; exit 1; }
+          echo "::warning::KOSIS에서 받지 못해 저장된 자료로 배포합니다."
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: KOSIS에서 최신 자료 받기
-        env:
-          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
-        # 코드를 고쳐 올린 경우에는 KOSIS가 안 열려도 저장된 자료로 배포합니다.
-        # 정기·수동 갱신에서는 실패로 끝내 알림이 가게 합니다.
-        run: |
-          if ! timeout 300 python scripts/fetch_kosis.py; then
-            git checkout -- data
-            [ "$GITHUB_EVENT_NAME" = push ] || exit 1
-            echo "::warning::KOSIS에 접속하지 못해 저장된 자료로 배포합니다."
-          fi
+      - name: KOSIS에서 받은 자료 넣기
+        if: env.KOSIS_OK == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: kosis-data
+          path: data
       - name: 시공능력평가 새 공시 확인
         # 매년 7월 말 공시. 협회 사이트가 안 열려도 저장된 자료로 배포는 계속합니다.
         continue-on-error: true
