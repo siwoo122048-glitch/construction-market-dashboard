@@ -5,8 +5,9 @@ KOSIS 공식 통계로 건설수주·기성·건축허가·착공·공사비지�
 ## 구조
 - `scripts/fetch_kosis.py`: KOSIS OpenAPI에서 자료를 받아 `data/*.csv`로 저장 (인증키는 `KOSIS_API_KEY` 환경변수)
 - `scripts/fetch_companies.py`: 대한건설협회 시공능력평가 공시 엑셀(2017년 이후, 종합건설사 전체)을 받아 `data/companies/`로 저장. 새 공시나 정정이 있을 때만 다시 받음 (`openpyxl` 필요)
+- `scripts/fetch_specialty.py`: 대한전문건설협회 시공능력평가 공시(2021년 이후, 전문건설업체 전체)를 받아 `data/companies/specialty.csv`로 저장. 2021~2023년은 PDF라 글자 위치로 표를 읽고 합계로 검산 (`openpyxl`, `pymupdf` 필요)
 - `scripts/lead_lag.py`: 수주와 기성의 시차 상관·단순 회귀로 기성 증감률 추정
-- `scripts/build.py`: 자료와 `src/page.html`로 `site/index.html`과 회사 자료 `site/companies.js`를 생성 (두 파일을 같은 폴더에 두면 인터넷 없이도 열림)
+- `scripts/build.py`: 자료와 `src/page.html`로 `site/index.html`과 회사 자료 `site/companies.js`(종합), `site/specialty.js`·`site/specialty/`(전문)를 생성 (모두 같은 폴더에 두면 인터넷 없이도 열림)
 - `data/manual/`: API가 없는 자료(연구기관 전망). Claude 예약 작업이 매년 발표 시기(12월)에 찾아서 고쳐 올리고, 직접 고쳐도 됩니다.
 - 건설투자(한국은행 국민계정)와 주택 인허가(국토교통부)도 KOSIS에서 자동으로 받습니다.
 - `.github/workflows/update.yml`: 매월 3일·18일 자동 실행, 수동 실행도 가능
@@ -19,10 +20,10 @@ KOSIS 공식 통계로 건설수주·기성·건축허가·착공·공사비지�
 ## 직접 실행
 ```
 KOSIS_API_KEY=발급키 python scripts/fetch_kosis.py
-pip install openpyxl && python scripts/fetch_companies.py
+pip install openpyxl pymupdf && python scripts/fetch_companies.py && python scripts/fetch_specialty.py
 python scripts/lead_lag.py data data/lead_lag.json data/lag_corr.csv
 python scripts/build.py   # site/index.html 을 크롬으로 열기
 ```
 
 ## 자료 출처
-국가데이터처 「건설경기동향조사」, 국토교통부·국가데이터처 「건축허가·착공통계」, 한국건설기술연구원 「건설공사비지수」(이상 KOSIS), 한국은행 「국민계정」, 국토교통부 「주택건설실적통계」, 대한건설협회 「종합건설사업자 시공능력평가액 공시」, 한국건설산업연구원·대한건설정책연구원·한국건설경영협회 전망 발표.
+국가데이터처 「건설경기동향조사」, 국토교통부·국가데이터처 「건축허가·착공통계」, 한국건설기술연구원 「건설공사비지수」(이상 KOSIS), 한국은행 「국민계정」, 국토교통부 「주택건설실적통계」, 대한건설협회 「종합건설사업자 시공능력평가액 공시」, 대한전문건설협회 「전문건설업 시공능력평가 공시」, 한국건설산업연구원·대한건설정책연구원·한국건설경영협회 전망 발표.

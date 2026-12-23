@@ -40,7 +40,10 @@ jobs:
       - name: 시공능력평가 새 공시 확인
         # 매년 7월 말 공시. 협회 사이트가 안 열려도 저장된 자료로 배포는 계속합니다.
         continue-on-error: true
-        run: pip install -q openpyxl && python scripts/fetch_companies.py
+        run: |
+          pip install -q openpyxl pymupdf
+          python scripts/fetch_companies.py || echo "::warning::종합건설사 공시 확인 실패"
+          python scripts/fetch_specialty.py || echo "::warning::전문건설업체 공시 확인 실패"
       - name: 수주→기성 시차 분석
         run: python scripts/lead_lag.py data data/lead_lag.json data/lag_corr.csv
       - name: 대시보드 만들기
