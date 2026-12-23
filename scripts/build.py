@@ -34,36 +34,22 @@ def sub(s, old, new):
     return s.replace(old, new)
 
 
-def build_companies():
-    """data/companies/companies.csv → site/companies.js. 커서 회사별 탭을 열 때만 불러온다."""
-    folder = os.path.join(DATA, "companies")
-    meta = json.load(open(os.path.join(folder, "meta.json"), encoding="utf-8"))
-    years, fields = meta["years"], ["토건", "토목", "건축", "산설", "조경"]
-    comps = {}
-    for r in csv.DictReader(open(os.path.join(folder, "companies.csv"), encoding="utf-8")):
-        c = comps.setdefault(r["company_id"], [r["company"], r["region"], []])
-        c[2].append([fields.index(r["field"])] + [",".join(r[f"{k}_{y}"] for y in years) for k in ("value", "rank", "work")]
-                    + [",".join(r[k] for k in ("perf", "mgmt", "tech", "trust", "engineers")), r["names"]])
-    out = json.dumps({"years": years, "rows": list(comps.values())}, ensure_ascii=False, separators=(",", ":"))
-    os.makedirs(SITE, exist_ok=True)
-    open(os.path.join(SITE, "companies.js"), "w", encoding="utf-8").write(f"window.COMPANIES={out};\n")
-    print("site/companies.js 생성:", len(comps), "개사", f"{len(out) // 1024}KB")
+def build_companies(name, table, meta, fields, call):
+    """data/companies/{table}.csv → site/{name}.js(검색·목록용 최근 두 해)와 site/{name}/N.js(500개사씩 연도별 추이).
 
-
-def build_specialty():
-    """data/companies/specialty.csv → site/specialty.js(검색·목록용 최근 두 해)와 site/specialty/N.js(500개사씩 연도별 추이)."""
+    커서 회사별 탭을 열 때, 추이는 회사를 고를 때만 불러온다.
+    """
     folder = os.path.join(DATA, "companies")
-    years = json.load(open(os.path.join(folder, "specialty_meta.json"), encoding="utf-8"))["years"]
-    rows = list(csv.DictReader(open(os.path.join(folder, "specialty.csv"), encoding="utf-8")))
-    fields = ["철근·콘크리트", "지반조성·포장", "실내건축", "금속·창호·지붕", "도장·습식·방수·석공", "조경식재·시설물",
-              "상·하수도", "구조물해체·비계", "철강구조물", "수중·준설", "승강기·삭도", "철도·궤도"]
-    parts = [sorted({t for r in rows if r["field"] == f for t in r["parts"].split("|") if t}) for f in fields]
+    years = json.load(open(os.path.join(folder, meta), encoding="utf-8"))["years"]
+    rows = list(csv.DictReader(open(os.path.join(folder, table), encoding="utf-8")))
+    parts = [sorted({t for r in rows if r["field"] == f for t in r.get("parts", "").split("|") if t}) for f in fields]
     comps, history = {}, {}
     for r in rows:
         f, last = fields.index(r["field"]), years.index(int(r["last_year"]))
         at = lambda k, i: r[f"{k}_{years[i]}"] if i >= 0 else ""
-        mask = sum(1 << parts[f].index(t) for t in r["parts"].split("|") if t)
-        lic = [f, last, at("value", last), at("value", last - 1), at("work", last), at("work", last - 1), r["engineers"], mask or ""]
+        mask = sum(1 << parts[f].index(t) for t in r.get("parts", "").split("|") if t)
+        lic = [f, last, at("value", last), at("value", last - 1), at("work", last), at("work", last - 1), r["engineers"], mask or "",
+               at("rank", last), at("rank", last - 1)]
         c = comps.setdefault(r["company_id"], [r["company"], r["region"], [], []])
         c[2].append(",".join(map(str, lic)))
         c[3] += [n[5:] for n in r["names"].split("|") if n]
@@ -72,17 +58,19 @@ def build_specialty():
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     out = dump({"years": years, "fields": fields, "parts": parts,
                 "rows": [[n, g, ";".join(ls)] + (["|".join(dict.fromkeys(olds))] if olds else []) for n, g, ls, olds in comps.values()]})
-    os.makedirs(os.path.join(SITE, "specialty"), exist_ok=True)
-    open(os.path.join(SITE, "specialty.js"), "w", encoding="utf-8").write(f"window.SPECIALTY={out};\n")
+    os.makedirs(os.path.join(SITE, name), exist_ok=True)
+    open(os.path.join(SITE, f"{name}.js"), "w", encoding="utf-8").write(f"window.{call}={out};\n")
     hist = list(history.values())
     for n in range(0, len(hist), 500):
-        open(os.path.join(SITE, "specialty", f"{n // 500}.js"), "w", encoding="utf-8").write(f"SPECIALTY_PART({n // 500},{dump(hist[n:n + 500])});\n")
-    print("site/specialty.js 생성:", len(comps), "개사", f"{len(out) // 1024}KB")
+        open(os.path.join(SITE, name, f"{n // 500}.js"), "w", encoding="utf-8").write(f"{call}_PART({n // 500},{dump(hist[n:n + 500])});\n")
+    print(f"site/{name}.js 생성:", len(comps), "개사", f"{len(out) // 1024}KB")
 
 
 def main():
-    build_companies()
-    build_specialty()
+    build_companies("companies", "companies.csv", "meta.json", ["토건", "토목", "건축", "산설", "조경"], "COMPANIES")
+    build_companies("specialty", "specialty.csv", "specialty_meta.json",
+                    ["철근·콘크리트", "지반조성·포장", "실내건축", "금속·창호·지붕", "도장·습식·방수·석공", "조경식재·시설물",
+                     "상·하수도", "구조물해체·비계", "철강구조물", "수중·준설", "승강기·삭도", "철도·궤도"], "SPECIALTY")
     raw = {}
     for f in glob.glob(os.path.join(DATA, "*.csv")) + glob.glob(os.path.join(DATA, "manual", "*.csv")) + [os.path.join(DATA, "lead_lag.json")]:
         name, ext = os.path.splitext(os.path.basename(f))
@@ -100,7 +88,7 @@ def main():
 
     s = open(os.path.join(ROOT, "src", "page.html"), encoding="utf-8").read()
     s = sub(s, "KOSIS 월별 자료는 2026년 10월까지 반영", f"KOSIS 월별 자료는 {ko(latest)}까지 반영")
-    years = "".join(f"<option>{y}</option>" for y in range(ly, 2016, -1))
+    years = "".join(f"<option>{y}</option>" for y in range(ly, int(min(r["month"] for r in orders)[:4]), -1))
     s = sub(s, "<option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option>", years)
     s = sub(s, "앞으로 12개월(2026년 11월–2027년 10월)", f"앞으로 12개월({ko(n1)}–{ko(n12)})")
     s = sub(s, "2028년은 평균", f"{far}년은 평균")
@@ -108,6 +96,8 @@ def main():
             f"최근 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. {ko(n1)} 이후를 고르면 가장 최근 달({ko(latest)})로 계산합니다.")
     s = sub(s, "원자료는 KOSIS OpenAPI로 2026년 12월 18일에 받은 파일입니다. 새 달 자료는 파일을 다시 받아 올려야 반영됩니다.",
             f"원자료는 KOSIS OpenAPI로 {today.year}년 {today.month}월 {today.day}일에 자동으로 받았습니다. 매달 자동으로 새로 받습니다.")
+    full = json.load(open(os.path.join(DATA, "lead_lag.json"), encoding="utf-8"))["full"]
+    s = sub(s, "시차는 22개월, 상관계수는 0.55", f"시차는 {full['lag']}개월, 상관계수는 {full['corr']:.2f}")
     s = sub(s, "const LATEST = '2026-10';", f"const LATEST = '{latest}';")
     s = sub(s, "let y = +(p.ref_year || 2026), m = +(p.ref_month || 10);", f"let y = +(p.ref_year || {ly}), m = +(p.ref_month || {lm});")
     s = sub(s, "if (ref > LATEST) { ref = LATEST; y = 2026; m = 10; }", f"if (ref > LATEST) {{ ref = LATEST; y = {ly}; m = {lm}; }}")

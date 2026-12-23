@@ -22,6 +22,9 @@
 .cm .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
 .cm .card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; }
 .cm .card .sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
+.cm .since { font-size: 12px; color: var(--color-fg-muted); line-height: 1.5; margin: 6px 0 0; }
+.cm .since::before { content: "ⓘ "; }
+.cm .range { margin: 0 0 8px; } .cm .range button { font-size: 13px; padding: 5px 12px; }
 .cm .src { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
 .cm .chart { position: relative; min-height: 260px; }
 .cm .chart.tall { min-height: 440px; }
@@ -241,14 +244,18 @@
     </div>
   </div>
 
+  <p class="since">1990년대는 건설수주(1991년부터)와 건설기성(1999년부터)만 비교됩니다. KOSIS에 공사비지수·착공은 2000년, 건축허가는 2001년 자료부터 있어 그 전은 —로 나옵니다.</p>
+
   <h2 id="sec-trend">시기별 추이</h2>
   <p class="h2sub">계절 변동을 없애려고 최근 12개월 합계로 그렸습니다. 세로선이 선택한 기준 달입니다.</p>
   <div class="card" id="card-trend" data-embeddable>
     <h3>건설수주와 건설기성 (12개월 누계)</h3>
     <p class="sub">조원 · 수주는 선택한 공종·발주자, 기성은 <span data-draw="output-basis">—</span> · 수주는 경상, 기성은 불변 금액이라 크기보다 방향을 비교하세요</p>
     <div class="legend"><span><i class="sw line" data-c="0"></i>건설수주</span><span><i class="sw line" data-c="1"></i>건설기성</span></div>
+    <div class="seg range" data-range="trend" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
     <div class="chart" data-draw="trend" data-source="orders_monthly output_monthly" data-label="건설수주와 건설기성 12개월 누계 선 차트"></div>
     <p class="src">출처: 국가데이터처 「건설경기동향조사」 (KOSIS)</p>
+    <p class="since">건설기성은 1997년 7월분부터 공표된 통계라 그 전 자료가 없습니다. 옛 수주 금액은 당시 물가 그대로라 작아 보입니다.</p>
   </div>
 
   </section>
@@ -262,6 +269,7 @@
     <div class="legend"><span><i class="sw muted"></i>전년 동기</span><span><i class="sw" data-c="0"></i>선택 기간</span></div>
     <div class="chart tall" data-draw="work" data-source="work_compare" data-label="공종별 건설수주 전년 동기 비교 가로 막대 차트"></div>
     <p class="src">출처: 국가데이터처 「건설경기동향조사」 발주자/공종별 건설수주액 (KOSIS)</p>
+    <p class="since">조경공사는 2009년부터 따로 집계되어 그 전 값이 없습니다.</p>
   </div>
 
   </section>
@@ -272,17 +280,19 @@
   <div class="grid2">
     <div class="card" id="card-region-orders" data-embeddable>
       <h3>시도별 건설수주 증감률</h3>
-      <p class="sub">%, 전체 공종·발주자 기준 · 2025년 1월 이후 기준 달에서만 계산됩니다</p>
+      <p class="sub">%, 전체 공종·발주자 기준 · 2001년 1월 이후 기준 달에서 계산됩니다</p>
       <div class="legend"><span><i class="sw good"></i>증가</span><span><i class="sw bad"></i>감소</span></div>
       <div class="chart tall" data-draw="region-orders" data-source="region_compare" data-label="시도별 건설수주 전년 동기 대비 증감률"></div>
       <p class="src">출처: 국가데이터처 「건설경기동향조사」 공사지역별 건설수주액 (KOSIS)</p>
+      <p class="since">시도별 수주는 2013년에 새로 공표된 항목이고 2000년분까지만 제공되어, 1990년대 자료가 없습니다.</p>
     </div>
     <div class="card" id="card-region-start" data-embeddable>
       <h3>시도별 건축착공 면적 증감률</h3>
-      <p class="sub">%, 연면적 기준 · 2021년 1월 이후 기준 달에서 계산됩니다</p>
+      <p class="sub">%, 연면적 기준 · 2012년 1월 이후 기준 달에서 계산됩니다</p>
       <div class="legend"><span><i class="sw good"></i>증가</span><span><i class="sw bad"></i>감소</span></div>
       <div class="chart tall" data-draw="region-start" data-source="region_compare" data-label="시도별 건축착공 면적 전년 동기 대비 증감률"></div>
       <p class="src">출처: 국가데이터처·국토교통부 「건축허가·착공·준공통계」 (KOSIS)</p>
+      <p class="since">KOSIS의 시도별 착공은 2011년부터 있고, 그 전은 전국 합계만 제공됩니다.</p>
     </div>
   </div>
 
@@ -325,6 +335,7 @@
       <p class="sub" id="co-chart-sub"></p>
       <div class="co-legend" id="co-legend" role="group" aria-label="강조할 회사"></div>
       <div class="chart" data-draw="co-chart" data-label="선택한 건설사의 연도별 추이 선 차트"></div>
+      <p class="since" id="co-since"></p>
     </div>
 
     <div id="co-mixbox">
@@ -380,8 +391,10 @@
     <h3>건설공사비지수 (2020 = 100)</h3>
     <p class="sub">월별 · 세로선이 선택한 기준 달</p>
     <div class="legend"><span><i class="sw line" data-c="0"></i>건설 전체</span><span><i class="sw line" data-c="1"></i>주거용 건물</span><span><i class="sw line" data-c="2"></i>비주거용 건물</span><span><i class="sw line" data-c="3"></i>토목</span></div>
+    <div class="seg range" data-range="cost" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
     <div class="chart" data-draw="cost" data-source="cost_index_monthly" data-label="건설공사비지수 월별 선 차트"></div>
     <p class="src">출처: 한국건설기술연구원 「건설공사비지수」 (KOSIS)</p>
+    <p class="since">2004년부터 발행된 지수이고 2000년분까지만 제공되어, 1990년대 자료가 없습니다.</p>
   </div>
 
   </section>
@@ -415,10 +428,12 @@
   </div>
   <div class="card" id="card-outlook" data-embeddable style="margin-top: var(--cds-gap-md);">
     <h3>수주가 기성으로 이어지는 시차와 기성 전망</h3>
-    <p class="outlook-text">과거 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 앞으로 12개월(2026년 11월–2027년 10월) 기성 증감률은 평균 <span class="pill" data-draw="proj-near" data-source="proj_summary" data-field="avg" data-where="period=next12">—</span>, 2028년은 평균 <span class="pill" data-draw="proj-2028" data-source="proj_summary" data-field="avg" data-where="period=2028">—</span>로 추정됩니다.</p>
+    <p class="outlook-text">2015년 이후 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 앞으로 12개월(2026년 11월–2027년 10월) 기성 증감률은 평균 <span class="pill" data-draw="proj-near" data-source="proj_summary" data-field="avg" data-where="period=next12">—</span>, 2028년은 평균 <span class="pill" data-draw="proj-2028" data-source="proj_summary" data-field="avg" data-where="period=2028">—</span>로 추정됩니다.</p>
     <p class="sub">12개월 누계 기준 전년 동기 대비 % · 수주 선은 시차만큼 오른쪽으로 옮겨 그려, 두 선이 겹쳐 보이면 시차 관계가 맞는 것입니다</p>
     <div class="legend"><span><i class="sw line" data-c="0"></i>건설기성 증감률 (실적)</span><span><i class="sw dashed" data-c="0"></i>건설기성 증감률 (추정)</span><span><i class="sw band" data-c="0"></i>추정 범위 (95%)</span><span><i class="sw line" data-c="1"></i>건설수주 증감률 (시차만큼 이동)</span></div>
+    <div class="seg range" data-range="outlook" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
     <div class="chart" data-draw="outlook" data-source="lead_lag best_lag" data-label="수주와 기성 증감률 및 기성 전망 선 차트"></div>
+    <p class="since">건설기성이 1997년 7월부터 있어 증감률은 1999년부터 나옵니다. 추정은 2015년 이후 자료로 했고, 전체 기간으로 구하면 시차는 22개월, 상관계수는 0.55로 관계가 더 약합니다.</p>
     <p class="note">추정은 수주 한 가지만 쓴 단순 회귀 결과로, 금리·정책·공사비 같은 다른 요인은 반영하지 않았습니다. 추정 범위가 넓으니 방향을 보는 참고용으로만 쓰세요. 계산 코드는 출처 패널의 "수주→기성 시차 분석"에서 볼 수 있습니다.</p>
   </div>
 
@@ -428,18 +443,21 @@
   <h2 id="sec-annual">연간 큰 흐름</h2>
   <div class="grid2">
     <div class="card" id="card-invest" data-embeddable>
-      <h3>공종별 건설투자 (2019년 이후)</h3>
+      <h3>공종별 건설투자 (1990년 이후)</h3>
       <p class="sub">실질, 2020년 연쇄가격 기준, 조원</p>
       <div class="legend"><span><i class="sw line" data-c="0"></i>주거용 건물</span><span><i class="sw line" data-c="1"></i>비주거용 건물</span><span><i class="sw line" data-c="2"></i>토목</span></div>
+      <div class="seg range" data-range="invest" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
       <div class="chart" data-draw="invest" data-source="investment" data-label="공종별 건설투자 선 차트"></div>
       <p class="src">출처: 한국은행 「국민계정」 자본재형태별 총자본형성 (KOSIS)</p>
     </div>
     <div class="card" id="card-housing" data-embeddable>
-      <h3>주택 인허가 실적 (2016년 이후)</h3>
-      <p class="sub">천 호 · 막대 위 숫자는 합계</p>
-      <div class="legend"><span><i class="sw" data-c="2"></i>공공</span><span><i class="sw" data-c="3"></i>민간</span></div>
+      <h3>주택 인허가 실적 (1990년 이후)</h3>
+      <p class="sub">천 호 · 막대를 누르면 그해 값이 나옵니다</p>
+      <div class="legend"><span><i class="sw" data-c="2"></i>공공</span><span><i class="sw" data-c="3"></i>민간</span><span><i class="sw muted"></i>합계 (구분 자료 없음)</span></div>
+      <div class="seg range" data-range="housing" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
       <div class="chart" data-draw="housing" data-source="housing_permits" data-label="주택 인허가 실적 누적 막대 차트"></div>
-      <p class="src">출처: 국토교통부 「주택건설실적통계」 부문별 인허가실적 (KOSIS)</p>
+      <p class="src">출처: 국토교통부 「주택건설실적통계」 부문별·지역별 인허가실적 (KOSIS)</p>
+      <p class="since">공공·민간 구분은 KOSIS에 2009년부터 있고 2013년은 빠져 있어, 회색 막대는 합계만 보여줍니다.</p>
     </div>
   </div>
 
@@ -452,8 +470,8 @@
       <li><b>건설기성</b>: 실제로 시공된 공사 실적. 지금 현장의 활동량을 보여줍니다. 기성 자료는 건축·토목 구분만 있어, 세부 공종을 고르면 그 공종이 속한 건축 또는 토목 전체로 비교합니다. 발주자 선택은 기성에 반영되지 않습니다.</li>
       <li><b>건설공사비지수</b>: 공사에 드는 재료·노무·장비 비용의 변화를 2020년 = 100으로 나타낸 지수입니다.</li>
       <li><b>시공능력평가액</b>: 국토교통부가 공사 실적, 경영 상태, 기술 능력, 신인도를 합쳐 매년 7월 말 공시하는 회사별 평가액입니다. 회사가 1건의 공사를 맡을 수 있는 능력을 금액으로 나타낸 것이며 매출이 아닙니다.</li>
-      <li><b>회사별 자료의 범위</b>: 종합건설사는 종합건설업 5개 업종(2017년부터), 전문건설업체는 전문건설업 12개 업종(지금의 업종 체계가 시작된 2021년부터)입니다. 기계설비·가스, 전기, 정보통신, 소방 공사업은 다른 기관이 공시해 들어 있지 않습니다. 전문건설업 순위는 공시에 없어 업종 안에서 평가액 순으로 매겼습니다. 공사실적은 공시 전년도 1년의 금액이고, 규모 구간은 이 사이트가 정한 기준입니다. 한 회사가 업종마다 따로 평가받으므로 업종 간 평가액을 더하면 안 됩니다.</li>
-      <li><b>성장 지수</b>: 회사마다 공시에 처음 나온 해(종합은 가장 이르면 2017년, 전문은 2021년)의 평가액을 100으로 놓고 본 값입니다.</li>
+      <li><b>회사별 자료의 범위</b>: 종합건설사는 종합건설업 5개 업종(2007년부터), 전문건설업체는 전문건설업 12개 업종(지금의 업종 체계가 시작된 2021년부터)입니다. 기계설비·가스, 전기, 정보통신, 소방 공사업은 다른 기관이 공시해 들어 있지 않습니다. 전문건설업 순위는 공시에 없어 업종 안에서 평가액 순으로 매겼습니다. 공사실적은 공시 전년도 1년의 금액이고, 규모 구간은 이 사이트가 정한 기준입니다. 한 회사가 업종마다 따로 평가받으므로 업종 간 평가액을 더하면 안 됩니다.</li>
+      <li><b>성장 지수</b>: 회사마다 공시에 처음 나온 해(종합은 가장 이르면 2007년, 전문은 2021년)의 평가액을 100으로 놓고 본 값입니다.</li>
       <li>이 대시보드의 수주는 국가데이터처 「건설경기동향조사」 기준이라, 대한건설협회 「건설수주동향조사」(첫 버전에서 사용)보다 금액이 작습니다. 조사 대상 업체가 다르기 때문입니다.</li>
       <li>2026년 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. 2026년 11월 이후를 고르면 가장 최근 달(10월)로 계산합니다.</li>
       <li>원자료는 KOSIS OpenAPI로 2026년 12월 18일에 받은 파일입니다. 새 달 자료는 파일을 다시 받아 올려야 반영됩니다.</li>
@@ -506,16 +524,18 @@
     fn: (orders_monthly, output_monthly, permit_start_monthly, cost_index_monthly) => {
       const p = window.CM.P();
       const cur = new Set(window.CM.ytd(p.y, p.m)), prev = new Set(window.CM.ytd(p.y - 1, p.m));
-      const sumO = (S) => d3.sum(orders_monthly.filter((r) => r.owner === p.owner && r.work_code === p.work && S.has(r.month)), (r) => +r.value);
+      const whole = (S, rs, f) => (rs.length === S.size ? d3.sum(rs, (r) => +r[f]) : null); // 빠진 달이 있으면 비교하지 않는다
+      const sumO = (S) => whole(S, orders_monthly.filter((r) => r.owner === p.owner && r.work_code === p.work && S.has(r.month)), 'value');
       const fld = window.CM.outField(p.work);
-      const sumQ = (S) => d3.sum(output_monthly.filter((r) => S.has(r.month) && r[fld] !== null && r[fld] !== ''), (r) => +r[fld]);
-      const sumA = (S, f) => { const rs = permit_start_monthly.filter((r) => r.region === '전국' && S.has(r.month) && r[f] !== null && r[f] !== ''); return rs.length === S.size ? d3.sum(rs, (r) => +r[f]) : null; };
+      const sumQ = (S) => whole(S, output_monthly.filter((r) => S.has(r.month) && r[fld] !== null && r[fld] !== ''), fld);
+      const sumA = (S, f) => whole(S, permit_start_monthly.filter((r) => r.region === '전국' && S.has(r.month) && r[f] !== null && r[f] !== ''), f);
       const ci = (m) => { const r = cost_index_monthly.find((x) => x.month === m); return r ? +r.all : null; };
       const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
       const out = [];
       const add = (metric, c, pv) => out.push({ metric, cur: r1(c), prev: r1(pv), yoy: window.CM.pct(c, pv) });
-      add('orders', sumO(cur) / 1e4, sumO(prev) / 1e4);
-      add('output', sumQ(cur) / 1e4, sumQ(prev) / 1e4);
+      const jo = (v) => (v == null ? null : v / 1e4);
+      add('orders', jo(sumO(cur)), jo(sumO(prev)));
+      add('output', jo(sumQ(cur)), jo(sumQ(prev)));
       const pa = sumA(cur, 'permit_area'), pb = sumA(prev, 'permit_area');
       add('permit', pa == null ? null : pa / 10, pb == null ? null : pb / 10);
       const sa = sumA(cur, 'start_area'), sb = sumA(prev, 'start_area');
@@ -535,11 +555,11 @@
       const acc = {};
       orders_monthly.forEach((r) => {
         if (r.owner !== p.owner || r.work_code === '0') return;
-        const a = acc[r.work_code] || (acc[r.work_code] = { work_code: r.work_code, work: r.work, cur: 0, prev: 0 });
+        const a = acc[r.work_code] || (acc[r.work_code] = { work_code: r.work_code, work: r.work, cur: 0, prev: 0, had: false });
         if (cur.has(r.month)) a.cur += +r.value;
-        if (prev.has(r.month)) a.prev += +r.value;
+        if (prev.has(r.month)) { a.prev += +r.value; a.had = true; }
       });
-      return Object.values(acc).map((a) => ({ work_code: a.work_code, work: a.work, group: a.work_code[0] === '1' ? '건축' : '토목', level: a.work_code.length === 1 ? 1 : 2, cur: Math.round(a.cur / 1e3) / 10, prev: Math.round(a.prev / 1e3) / 10, yoy: window.CM.pct(a.cur, a.prev) }));
+      return Object.values(acc).map((a) => ({ work_code: a.work_code, work: a.work, group: a.work_code[0] === '1' ? '건축' : '토목', level: a.work_code.length === 1 ? 1 : 2, cur: Math.round(a.cur / 1e3) / 10, prev: Math.round(a.prev / 1e3) / 10, had: a.had, yoy: window.CM.pct(a.cur, a.prev) }));
     }
   });
 
@@ -582,9 +602,10 @@
       const p = window.CM.P(), sh = window.CM.shift;
       const last3 = new Set([p.ref, sh(p.ref, -1), sh(p.ref, -2)]);
       const prev3 = new Set([sh(p.ref, -12), sh(p.ref, -13), sh(p.ref, -14)]);
-      const so = (S) => d3.sum(orders_monthly.filter((r) => r.owner === '전체' && r.work_code === '0' && S.has(r.month)), (r) => +r.value);
-      const sq = (S) => d3.sum(output_monthly.filter((r) => S.has(r.month)), (r) => +r.total);
-      const sa = (S, f) => d3.sum(permit_start_monthly.filter((r) => r.region === '전국' && S.has(r.month)), (r) => +r[f]);
+      const whole = (rs, f) => (rs.length === 3 && rs.every((r) => r[f] != null && r[f] !== '') ? d3.sum(rs, (r) => +r[f]) : null);
+      const so = (S) => whole(orders_monthly.filter((r) => r.owner === '전체' && r.work_code === '0' && S.has(r.month)), 'value');
+      const sq = (S) => whole(output_monthly.filter((r) => S.has(r.month)), 'total');
+      const sa = (S, f) => whole(permit_start_monthly.filter((r) => r.region === '전국' && S.has(r.month)), f);
       const ci = (m) => { const r = cost_index_monthly.find((x) => x.month === m); return r ? +r.all : null; };
       const sig = (v, invert) => (v == null ? '자료 없음' : Math.abs(v) < 3 ? '보합' : ((v > 0) !== !!invert ? '개선' : '악화'));
       const rows = [
@@ -732,7 +753,7 @@
     if (opts.invert) y.domain([hi + padv, Math.max(1, lo - padv)]);
     const yFmt = opts.yFmt || f0;
     const lw = textW(svg, y.ticks(5).map(yFmt)) + 10;
-    const endW = opts.endLabels && w > 460 ? textW(svg, series.map((s) => s.name)) + 12 : opts.endText ? textW(svg, series.map((s) => (w > 560 ? s.name + ' ' : '') + s.end)) * 1.15 + 14 : 12;
+    const endW = opts.endLabels && w > 460 ? textW(svg, series.map((s) => s.name)) + 12 : opts.endText ? textW(svg, series.map((s) => (w > 560 ? s.name + ' ' : '') + s.end)) * 1.15 + 14 : 20;
     const m = { t: 12, r: endW, b: 24, l: lw };
     y.range([h - m.b, m.t]);
     const xs = series.flatMap((s) => s.pts.map((p) => p.x)).concat(opts.band ? opts.band.map((b) => b.x) : []);
@@ -807,7 +828,7 @@
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('a')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.a) - m.l)).attr('rx', 2).style('fill', 'var(--cds-chart-muted)');
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('b')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.b) - m.l)).attr('rx', 2).style('fill', col(0));
     svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', w - m.r + 8).attr('y', (d) => y(d.key) + y.bandwidth() / 2 + 4)
-      .style('fill', (d) => (d.yoy == null ? null : d.yoy >= 0 ? GOOD : BAD)).style('font-weight', 600).text((d) => (d.yoy == null ? (d.b > 0 ? '신규' : '—') : sg(d.yoy) + '%'));
+      .style('fill', (d) => (d.yoy == null ? null : d.yoy >= 0 ? GOOD : BAD)).style('font-weight', 600).text((d) => (d.yoy == null ? (d.b > 0 && d.had ? '신규' : '—') : sg(d.yoy) + '%'));
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.key) - y.step() * y.padding() / 2).attr('height', y.step())
       .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.label, [['선택 기간', f1(d.b) + '조원'], ['전년 동기', f1(d.a) + '조원'], ['증감률', d.yoy == null ? '—' : sg(d.yoy) + '%']]); })
       .on('pointerleave', () => tip.style('display', 'none'));
@@ -838,6 +859,16 @@
       .on('pointerleave', () => tip.style('display', 'none'));
   }
 
+  // ---------- 볼 기간 (전체 / 최근 10년) ----------
+  const span = {};
+  document.querySelectorAll('.cm .range').forEach((g) => g.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    span[g.dataset.range] = +b.dataset.y;
+    [...g.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); dash.draw(g.dataset.range);
+  }));
+  // 마지막 자료부터 거슬러 고른 햇수만 남긴다
+  const cut = (id, pts, last) => { const n = span[id]; if (!n || !pts.length) return pts; const from = d3.utcYear.offset(last || pts[pts.length - 1].x, -n); return pts.filter((p) => p.x >= from); };
+
   // ---------- draws ----------
   dash.draw('trend', (el) => {
     if (waitOrFail(el, ['orders_monthly', 'output_monthly'])) return;
@@ -848,7 +879,7 @@
     dash.data('output_monthly').data.forEach((r) => { if (r[fld] !== '' && r[fld] != null) qm.set(r.month, +r[fld]); });
     const months = Array.from(om.keys()).sort();
     const roll = (mp) => months.map((m, i) => { if (i < 11) return null; let s = 0; for (let k = i - 11; k <= i; k++) { const v = mp.get(months[k]); if (v == null) return null; s += v; } return { x: ym(m), y: s / 1e4 }; }).filter(Boolean);
-    tsLines(el, [{ name: '건설수주', color: col(0), pts: roll(om) }, { name: '건설기성', color: col(1), pts: roll(qm) }], { refX: ym(p.ref), unit: '조원', endLabels: true, zeroBase: true });
+    tsLines(el, [{ name: '건설수주', color: col(0), pts: cut('trend', roll(om)) }, { name: '건설기성', color: col(1), pts: cut('trend', roll(qm)) }], { refX: ym(p.ref), unit: '조원', endLabels: true, zeroBase: true });
   });
 
   dash.draw('work', (el) => {
@@ -856,7 +887,7 @@
     const d = dash.data('work_compare').data || [];
     const order = ['1', '11', '12', '13', '14', '15', '2', '21', '22', '23', '24', '25', '26', '27', '28', '29', '2A', '2B', '2C'];
     const rows = order.map((c) => d.find((r) => r.work_code === c)).filter(Boolean)
-      .map((r) => ({ key: r.work_code, label: (r.level === 1 ? r.group + ' 전체' : '· ' + r.work), strong: r.level === 1, a: +r.prev, b: +r.cur, yoy: r.yoy }));
+      .map((r) => ({ key: r.work_code, label: (r.level === 1 ? r.group + ' 전체' : '· ' + r.work), strong: r.level === 1, a: +r.prev, b: +r.cur, had: r.had, yoy: r.yoy }));
     hGroup(el, rows);
   });
 
@@ -897,7 +928,7 @@
   dash.draw('cost', (el) => {
     if (waitOrFail(el, ['cost_index_monthly'])) return;
     const rs = dash.data('cost_index_monthly').data;
-    const s = (k, name, i) => ({ name, color: col(i), pts: rs.filter((r) => r[k] !== '' && r[k] != null).map((r) => ({ x: ym(r.month), y: +r[k] })) });
+    const s = (k, name, i) => ({ name, color: col(i), pts: cut('cost', rs.filter((r) => r[k] !== '' && r[k] != null).map((r) => ({ x: ym(r.month), y: +r[k] }))) });
     tsLines(el, [s('all', '건설 전체', 0), s('residential', '주거용', 1), s('nonresidential', '비주거용', 2), s('civil', '토목', 3)], { refX: ym(P().ref), endLabels: true, tipFmt: d3.format('.2f') });
   });
 
@@ -913,38 +944,38 @@
     const band = projRows.map((r) => ({ x: ym(r.month), lo: +r.low, hi: +r.high }));
     const ord = rs.filter((r) => r.kind === 'actual' && r.orders_yoy != null).map((r) => ({ x: ym(shift(r.month, k)), y: +r.orders_yoy }));
     tsLines(el, [
-      { name: '기성 (실적)', color: col(0), pts: act },
+      { name: '기성 (실적)', color: col(0), pts: cut('outlook', act) },
       { name: '기성 (추정)', color: col(0), dashed: true, pts: proj },
-      { name: '수주 (' + k + '개월 이동)', color: col(1), pts: ord }
+      { name: '수주 (' + k + '개월 이동)', color: col(1), pts: cut('outlook', ord, lastAct && lastAct.x) }
     ], { band, bandColor: col(0), unit: '%', zeroLine: true, yFmt: (v) => v + '%', tipFmt: sg });
   });
 
   // annual charts (unchanged from first version)
-  function stacked(el, src, keys, names, colors, unit) {
+  function stacked(el, id, src, keys, names, colors, unit) {
     if (waitOrFail(el, [src])) return;
-    const rows = dash.data(src).data.map((r) => { const o = { x: r.year }; keys.forEach((k) => (o[k] = +r[k])); o.total = d3.sum(keys, (k) => o[k]); return o; });
+    const rows = dash.data(src).data.slice(span[id] ? -span[id] : 0).map((r) => { const o = { x: r.year }; keys.forEach((k) => (o[k] = k === 'whole' ? (r.public == null ? +r.total : 0) : +r[k])); o.total = d3.sum(keys, (k) => o[k]); return o; });
     const { svg, tip, w, h } = frame(el, H);
     const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) * 1.12]).nice();
     const m = { t: 10, r: 8, b: 24, l: textW(svg, y.ticks(5).map(f0)) + 10 };
     y.range([h - m.b, m.t]);
     const x = d3.scaleBand().domain(rows.map((r) => r.x)).range([m.l, w - m.r]).padding(0.28);
     svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(f0));
-    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((d) => (x.bandwidth() < 26 ? "'" + d.slice(2) : d)));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues(x.domain().filter((d, i, a) => (a.length - 1 - i) % Math.ceil(24 / x.step()) === 0)).tickSize(0).tickPadding(8).tickFormat((d) => (x.bandwidth() < 26 ? "'" + d.slice(2) : d)));
     d3.stack().keys(keys)(rows).forEach((layer, i) => {
       svg.append('g').selectAll('rect').data(layer).join('rect').attr('x', (d) => x(d.data.x)).attr('width', x.bandwidth())
         .attr('y', (d) => y(d[1]) + (i > 0 ? 1 : 0)).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1]) - (i > 0 ? 2 : 0))).attr('rx', i === keys.length - 1 ? 3 : 0).style('fill', colors[i]);
     });
-    if (x.bandwidth() >= 22) svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('text-anchor', 'middle').attr('x', (d) => x(d.x) + x.bandwidth() / 2).attr('y', (d) => y(d.total) - 5).text((d) => f1(d.total));
+    if (x.bandwidth() >= 22 || rows.length <= 10) svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('text-anchor', 'middle').attr('x', (d) => x(d.x) + x.bandwidth() / 2).attr('y', (d) => y(d.total) - 5).text((d) => (x.bandwidth() < 34 ? f0(Math.round(d.total)) : f1(d.total)));
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', (d) => x(d.x) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', m.t).attr('height', h - m.t - m.b)
-      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.x + '년', keys.map((k, i) => [names[i], f1(d[k]) + unit]).concat([['합계', f1(d.total) + unit]])); })
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.x + '년', keys.map((k, i) => [names[i], f1(d[k]) + unit]).filter((q, i) => d[keys[i]] > 0 && keys[i] !== 'whole').concat([['합계', f1(d.total) + unit]])); })
       .on('pointerleave', () => tip.style('display', 'none'));
   }
-  dash.draw('housing', (el) => stacked(el, 'housing_permits', ['public', 'private'], ['공공', '민간'], [col(2), col(3)], '천 호'));
+  dash.draw('housing', (el) => stacked(el, 'housing', 'housing_permits', ['whole', 'public', 'private'], ['합계', '공공', '민간'], ['var(--cds-chart-muted)', col(2), col(3)], '천 호'));
   dash.draw('invest', (el) => {
     if (waitOrFail(el, ['investment'])) return;
     const rs = dash.data('investment').data;
     const yp = d3.utcParse('%Y');
-    const s = (k, name, i) => ({ name, color: col(i), pts: rs.map((r) => ({ x: yp(r.year), y: +r[k] })) });
+    const s = (k, name, i) => ({ name, color: col(i), pts: cut('invest', rs.map((r) => ({ x: yp(r.year), y: +r[k] }))) });
     tsLines(el, [s('residential', '주거용', 0), s('nonresidential', '비주거용', 1), s('civil', '토목', 2)], { unit: '조원', endLabels: true, zeroBase: true });
   });
 })();
@@ -958,10 +989,12 @@
   const KIND = {
     gen: { name: '종합건설사', src: 'companies.js', suffix: '공사업', field: ['토목건축', '토목', '건축', '산업·환경설비', '조경'], min: 1e4, minT: '100억원', hint: '회사 이름 입력 (예: 호반건설, GS건설)',
       size: [['1조원 이상', 1e6], ['3천억–1조원', 3e5], ['1천억–3천억원', 1e5], ['300억–1천억원', 3e4], ['100억–300억원', 1e4], ['100억원 미만', -Infinity]],
-      intro: '대한건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 종합건설사 전체의 시공능력평가 자료입니다.', cite: '출처: 대한건설협회 「종합건설사업자 시공능력평가액 공시」.' },
+      intro: '대한건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 종합건설사 전체의 시공능력평가 자료입니다.', cite: '출처: 대한건설협회 「종합건설사업자 시공능력평가액 공시」.',
+      since: '시공능력 순위는 1997년에 처음 공시됐고, 협회 누리집에는 2007년 공시부터 올라와 있어 그 전 값은 넣지 못했습니다.' },
     spec: { name: '전문건설업체', src: 'specialty.js', suffix: ' 업종', min: 1e3, minT: '10억원', hint: '회사 이름 입력 (예: 삼호개발)',
       size: [['500억원 이상', 5e4], ['100억–500억원', 1e4], ['50억–100억원', 5e3], ['20억–50억원', 2e3], ['10억–20억원', 1e3], ['10억원 미만', -Infinity]],
-      intro: '대한전문건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 전문건설업체 전체의 시공능력평가 자료입니다. 종합건설사와는 평가하는 업종이 달라 따로 비교합니다.', cite: '출처: 대한전문건설협회 「전문건설업 시공능력평가 공시」.' }
+      intro: '대한전문건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 전문건설업체 전체의 시공능력평가 자료입니다. 종합건설사와는 평가하는 업종이 달라 따로 비교합니다.', cite: '출처: 대한전문건설협회 「전문건설업 시공능력평가 공시」.',
+      since: '전문건설업은 2021년에 업종이 12개로 통합됐습니다. 그 전은 업종 구분이 달라 이어서 비교할 수 없어 2021년부터 보여줍니다.' }
   };
   let kind = 'gen', K = KIND.gen, FIELD = K.field, SIZE = K.size;
   const MAX = 5, PER = 20;
@@ -973,48 +1006,36 @@
   const key = (s) => s.toLowerCase().replace(/주식회사|유한회사|\(주\)|\(유\)|㈜/g, '').replace(/&/g, '앤').replace(/[a-z]/g, (c) => LET[c]).replace(/[^0-9가-힣]/g, '');
   const short = (s) => s.replace(/주식회사|유한회사|\(주\)|\(유\)|㈜/g, '').trim() || s;
 
-  // 종류별 자료 형식이 다르다. 전문건설업체는 회사가 많아 최근 두 해만 먼저 받고, 연도별 추이는 비교할 때 따로 받는다.
+  // 회사가 많아 최근 두 해만 먼저 받고, 연도별 추이는 비교할 때 따로 받는다.
   function finish(rows) {
     all = rows.map(({ name, region, ls, olds }, id) => {
       ls.sort((a, b) => b.last - a.last || a.f - b.f); // 같은 업종 면허를 새로 받은 회사는 최근 것을 쓴다
       const last = d3.max(ls, (l) => l.last), main = d3.greatest(ls.filter((l) => l.last === last), (l) => l.value[last]), k = key(name);
       olds = [...new Set(olds)].filter((x) => key(x) !== k);
-      return { id, name: short(name), region, ls, main, last, olds, k, ok: olds.map(key), full: kind === 'gen' };
+      return { id, name: short(name), region, ls, main, last, olds, k, ok: olds.map(key), full: false };
     });
     listed = all.filter((c) => c.last === N);
   }
-  function prepareSpec(D) {
-    Y = D.years; N = Y.length - 1; K.field = FIELD = D.fields; K.parts = D.parts;
+  function prepare(D) {
+    Y = D.years; N = Y.length - 1; K.field = FIELD = K.field || D.fields; K.parts = D.parts;
     const rows = D.rows.map(([name, region, lic, olds]) => ({ name, region, olds: olds ? olds.split('|') : [], ls: lic.split(';').map((t, i) => {
-      const [f, last, v, pv, w, pw, eng, mask] = t.split(',').map((x) => (x === '' ? null : +x)), value = Array(N + 1).fill(null), work = value.slice(), rank = value.slice();
-      value[last] = v; work[last] = w; if (last) { value[last - 1] = pv; work[last - 1] = pw; }
-      return { i, f, last, value, work, rank, parts: [null, null, null, null, eng], mask: mask || 0, names: [] };
+      const [f, last, v, pv, w, pw, eng, mask, r, pr] = t.split(',').map((x) => (x === '' ? null : +x)), value = Array(N + 1).fill(null), work = value.slice(), rank = value.slice();
+      value[last] = v; work[last] = w; rank[last] = r; if (last) { value[last - 1] = pv; work[last - 1] = pw; rank[last - 1] = pr; }
+      return { i, f, last, value, work, rank, parts: [null, null, null, null, eng], mask: mask || 0 };
     }) }));
-    // 순위는 업종 안에서 평가액 순. 최근 두 해는 여기서 매기고 나머지는 추이 자료에 들어 있다.
-    const lic = rows.flatMap((r) => r.ls);
-    [N, N - 1].forEach((y) => d3.group(lic.filter((l) => l.value[y] != null), (l) => l.f).forEach((g) => { g.sort((a, b) => b.value[y] - a.value[y]).forEach((l, i) => { l.rank[y] = i && g[i - 1].value[y] === l.value[y] ? g[i - 1].rank[y] : i + 1; }); }));
     finish(rows);
   }
-  const shards = {};
-  window.SPECIALTY_PART = (n, rows) => { shards[n].rows = rows; };
-  function history(c) { // 전문건설업체 한 곳의 연도별 값 채우기
+  const shards = { gen: {}, spec: {} };
+  window.COMPANIES_PART = (n, rows) => { shards.gen[n].rows = rows; };
+  window.SPECIALTY_PART = (n, rows) => { shards.spec[n].rows = rows; };
+  function history(c) { // 회사 한 곳의 연도별 값 채우기
     if (c.full) return Promise.resolve();
-    const n = Math.floor(c.id / 500), s = shards[n] || (shards[n] = {});
-    s.p = s.p || script('specialty/' + n + '.js').catch((e) => { s.p = null; throw e; });
+    const n = Math.floor(c.id / 500), S = shards[kind], s = S[n] || (S[n] = {});
+    s.p = s.p || script(K.src.replace('.js', '/') + n + '.js').catch((e) => { s.p = null; throw e; });
     return s.p.then(() => { const nums = (t) => t.split(',').map((v) => (v === '' ? null : +v)), h = s.rows[c.id % 500]; c.ls.forEach((l) => { const [v, r, w, q] = h[l.i].map(nums); l.value = v; l.rank = r; l.work = w; l.parts = q.concat(l.parts[4]); }); c.full = true; });
   }
   function script(src) {
     return new Promise((ok, no) => { const e = document.createElement('script'); e.src = src + '?v=' + new Date().toISOString().slice(0, 10); e.onload = ok; e.onerror = () => { e.remove(); no(new Error(src)); }; document.head.appendChild(e); });
-  }
-
-  function prepareGen(D) {
-    Y = D.years; N = Y.length - 1;
-    const nums = (s) => s.split(',').map((v) => (v === '' ? null : +v));
-    finish(D.rows.map(([name, region, lic]) => {
-      const ls = lic.map(([f, v, r, w, parts, names]) => ({ f, value: nums(v), rank: nums(r), work: nums(w), parts: nums(parts), names: names ? names.split('|').map((x) => x.slice(5)) : [] }));
-      ls.forEach((l) => { l.last = d3.greatest(d3.range(Y.length), (i) => (l.value[i] == null ? -1 : i)); });
-      return { name, region, ls, olds: ls.flatMap((l) => l.names) };
-    }));
   }
 
   // ---------- 표시 ----------
@@ -1261,6 +1282,7 @@
     [...$('co-kind').children].forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === kind));
     $('co-intro').textContent = K.intro + ' 맨 위의 조회 조건(기간·공종·발주자)은 이 화면에 적용되지 않습니다.';
     q.placeholder = K.hint; $('co-list-h2').textContent = '분류별 ' + K.name + ' 목록';
+    $('co-since').textContent = K.since;
     document.querySelectorAll('.cm .co-src').forEach((e) => { e.textContent = K.cite; });
   }
   function show(v) {
@@ -1281,7 +1303,7 @@
     }, () => { KIND[k0].wait = false; if (kind === k0) say('회사 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 위의 ' + K.name + ' 버튼을 다시 눌러 주세요.'); });
   }
   function ready() {
-    if (kind === 'gen') { prepareGen(window.COMPANIES); window.COMPANIES = null; } else { prepareSpec(window.SPECIALTY); window.SPECIALTY = null; }
+    const G = kind === 'gen' ? 'COMPANIES' : 'SPECIALTY'; prepare(window[G]); window[G] = null;
     $('co-body').hidden = false; $('co-rest').hidden = false; show();
   }
   function swap(k) {
