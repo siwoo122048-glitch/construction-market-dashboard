@@ -335,6 +335,7 @@
       <p class="sub" id="co-chart-sub"></p>
       <div class="co-legend" id="co-legend" role="group" aria-label="강조할 회사"></div>
       <div class="chart" data-draw="co-chart" data-label="선택한 건설사의 연도별 추이 선 차트"></div>
+      <p class="since" id="co-round" hidden>성장 지수는 소수점 둘째 자리에서 반올림해 첫째 자리까지 표시합니다.</p>
       <p class="since" id="co-since"></p>
     </div>
 
@@ -1165,10 +1166,11 @@
       return { name: label(p.c), color: col(p.color), a, dim: focus && focus !== p.c, width: focus === p.c ? 3.5 : 2.5 };
     }).filter((s) => s && s.a.some((v) => v != null));
     const [div, unit] = metric === 'rank' ? [1, '위'] : metric === 'index' ? [1, ''] : unitOf(d3.max(S, (s) => d3.max(s.a)) || 0);
+    $('co-round').hidden = metric !== 'index';
     $('co-chart-sub').textContent = { value: '시공능력평가액, ' + unit, work: '1년간 공사실적, ' + unit + ' (실제 공사한 해 기준)', rank: '업종 안에서의 순위 (위로 갈수록 높은 순위)', index: '처음 공시된 해의 평가액 = 100' }[metric] + (picks.length > 1 ? ' · 회사 이름을 누르면 그 선만 강조됩니다' : '');
     if (!S.length) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'sub'; p.textContent = picks.length ? '고른 업종에 해당하는 자료가 없습니다.' : '위에서 회사를 검색해 추가하면 추이가 나타납니다.'; el.appendChild(p); return; }
     const small1 = metric !== 'rank' && d3.max(S, (s) => d3.max(s.a)) / div < 10;
-    const fmt = metric === 'rank' || metric === 'index' ? f0 : f1;
+    const fmt = metric === 'rank' ? f0 : f1;
     S = S.map((s) => ({ ...s, end: ((v) => (metric === 'value' || work ? money(v) : fmt(v) + unit))(s.a.filter((v) => v != null).pop()), pts: s.a.map((v, i) => ({ x: yp(String(Y[i] - (work ? 1 : 0))), y: v == null ? null : v / div })) }));
     const lastY = Y[N] - (work ? 1 : 0), firstY = Y[0] - (work ? 1 : 0);
     const xTicks = (n) => { const st = Math.max(1, Math.ceil((N + 1) / Math.max(1, n))); return d3.range(lastY, firstY - 1, -st).map((v) => yp(String(v))); };
