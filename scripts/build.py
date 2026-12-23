@@ -34,7 +34,24 @@ def sub(s, old, new):
     return s.replace(old, new)
 
 
+def build_companies():
+    """data/companies/companies.csv → site/companies.js. 커서 회사별 탭을 열 때만 불러온다."""
+    folder = os.path.join(DATA, "companies")
+    meta = json.load(open(os.path.join(folder, "meta.json"), encoding="utf-8"))
+    years, fields = meta["years"], ["토건", "토목", "건축", "산설", "조경"]
+    comps = {}
+    for r in csv.DictReader(open(os.path.join(folder, "companies.csv"), encoding="utf-8")):
+        c = comps.setdefault(r["company_id"], [r["company"], r["region"], []])
+        c[2].append([fields.index(r["field"])] + [",".join(r[f"{k}_{y}"] for y in years) for k in ("value", "rank", "work")]
+                    + [",".join(r[k] for k in ("perf", "mgmt", "tech", "trust", "engineers")), r["names"]])
+    out = json.dumps({"years": years, "rows": list(comps.values())}, ensure_ascii=False, separators=(",", ":"))
+    os.makedirs(SITE, exist_ok=True)
+    open(os.path.join(SITE, "companies.js"), "w", encoding="utf-8").write(f"window.COMPANIES={out};\n")
+    print("site/companies.js 생성:", len(comps), "개사", f"{len(out) // 1024}KB")
+
+
 def main():
+    build_companies()
     raw = {}
     for f in glob.glob(os.path.join(DATA, "*.csv")) + glob.glob(os.path.join(DATA, "manual", "*.csv")) + [os.path.join(DATA, "lead_lag.json")]:
         name, ext = os.path.splitext(os.path.basename(f))
@@ -88,7 +105,7 @@ const PAGE=__PAGE__;
     d3 = open(os.path.join(ROOT, "vendor", "d3.min.js"), encoding="utf-8").read()
     html = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국내 건설시장 동향 대시보드</title><style>{css}</style><script>{d3}</script><script>{shim}</script></head>
-<body><div id="dash-root"></div><p class="foot">자료: KOSIS(국가데이터처·국토교통부·한국건설기술연구원), 한국은행, 국토교통부 시공능력평가 보도 · {ko(latest)} 자료까지 반영 · {today.isoformat()} 자동 갱신</p></body></html>"""
+<body><div id="dash-root"></div><p class="foot">자료: KOSIS(국가데이터처·국토교통부·한국건설기술연구원), 한국은행, 대한건설협회 시공능력평가 공시 · {ko(latest)} 자료까지 반영 · {today.isoformat()} 자동 갱신</p></body></html>"""
     os.makedirs(SITE, exist_ok=True)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
     print("site/index.html 생성:", latest, f"{len(html) // 1024}KB")
