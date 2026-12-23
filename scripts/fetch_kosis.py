@@ -175,3 +175,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # 모두 받은 날짜(한국시간)를 남긴다. 화면의 "받은 날"에 쓴다.
+    kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    with open(os.path.join(OUT, "fetched.txt"), "w", encoding="utf-8") as f:
+        f.write(kst.date().isoformat() + "\n")
