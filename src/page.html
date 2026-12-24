@@ -25,6 +25,22 @@
 .cm .since { font-size: 12px; color: var(--color-fg-muted); line-height: 1.5; margin: 6px 0 0; }
 .cm .since::before { content: "ⓘ "; }
 .cm .range { margin: 0 0 8px; } .cm .range button { font-size: 13px; padding: 5px 12px; }
+.cm .wk-pick { display: grid; gap: 10px; margin: 4px 0 14px; padding: 12px; background: #f7f9fc; border: 1px solid #e3e9f1; border-radius: 10px; }
+.cm .wk-row { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; } .cm .wk-row > b { font-size: 13px; line-height: 34px; color: var(--navy); }
+.cm .wk-row i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.cm .wk-set, .cm .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm .wk-pick button { font: inherit; font-size: 13px; font-weight: 600; min-height: 34px; padding: 5px 12px; border-radius: 999px; border: 1px solid #d5dde7; background: #fff; color: #4a5a6e; cursor: pointer; }
+.cm .wk-set button { border-radius: 8px; color: var(--navy); }
+.cm .wk-pick button[aria-pressed="true"] { color: #fff; background: var(--navy); border-color: var(--navy); }
+.cm .wk-pick button[aria-pressed="true"]::before { content: "✓ "; }
+.cm .wk-pick button:hover { border-color: #8ea3bb; } .cm .wk-pick button:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+.cm .wk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--color-fg-muted); } .cm .wk-bar .range { margin: 0; }
+.cm .wk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.cm .wk-cell { position: relative; border: 1px solid #e3e3df; border-radius: 10px; padding: 12px 12px 6px; min-width: 0; }
+.cm .wk-grid .wk-cell h4 { margin: 0; padding: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; } .cm .wk-cell h4 i { width: 9px; height: 9px; border-radius: 50%; }
+.cm .wk-cell p { margin: 2px 0 4px; font-size: 13px; } .cm .wk-cell p b { font-size: 18px; margin-right: 6px; } .cm .wk-cell p span { font-weight: 600; }
+.cm .wk-cell svg { display: block; } .cm .wk-empty { grid-column: 1 / -1; text-align: center; padding: 40px 12px; color: var(--color-fg-muted); font-size: 14px; }
+@media (max-width: 640px) { .cm .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .cm .wk-cell { padding: 10px 8px 4px; } .cm .wk-cell p b { display: block; font-size: 16px; } .cm .wk-cell h4 { font-size: 13px; } }
 .cm .src { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
 .cm .chart { position: relative; min-height: 260px; }
 .cm .chart.tall { min-height: 440px; }
@@ -262,14 +278,23 @@
 
   <section class="panel" role="tabpanel" id="panel-work" aria-labelledby="tab-work" data-panel="work">
   <h2 id="sec-work">공종별 비교</h2>
-  <p class="h2sub">선택한 기간의 공종별 수주를 전년 같은 기간과 나란히 놓았습니다. 발주자 선택이 반영됩니다.</p>
+  <p class="h2sub">공종마다 1990년부터의 수주 흐름을 따로 그렸습니다. 보고 싶은 공종을 골라 보세요. 맨 위의 기준 달과 발주자 선택이 반영됩니다.</p>
   <div class="card" id="card-work" data-embeddable>
-    <h3>공종별 건설수주 누계: <span data-draw="ref-label">—</span> vs 전년 동기</h3>
-    <p class="sub">조원 · 오른쪽 숫자는 전년 동기 대비 증감률</p>
-    <div class="legend"><span><i class="sw muted"></i>전년 동기</span><span><i class="sw" data-c="0"></i>선택 기간</span></div>
-    <div class="chart tall" data-draw="work" data-source="work_compare" data-label="공종별 건설수주 전년 동기 비교 가로 막대 차트"></div>
+    <h3>공종별 건설수주 장기 흐름</h3>
+    <p class="sub">최근 12개월 합계 · 숫자는 <span data-draw="work-ref">—</span> 기준과 전년 대비 증감률</p>
+    <div class="wk-pick">
+      <div class="wk-row"><b>보기</b><div class="wk-set" id="wk-set"><button type="button" data-set="top">금액 큰 9개</button><button type="button" data-set="1">건축만</button><button type="button" data-set="2">토목만</button><button type="button" data-set="all">모두</button><button type="button" data-set="none">모두 지우기</button></div></div>
+      <div class="wk-row"><b><i data-c="0"></i>건축</b><div class="wk-chips" id="wk-1" role="group" aria-label="건축 공종 고르기"></div></div>
+      <div class="wk-row"><b><i data-c="2"></i>토목</b><div class="wk-chips" id="wk-2" role="group" aria-label="토목 공종 고르기"></div></div>
+    </div>
+    <div class="wk-bar"><span id="wk-count" role="status"></span><div class="seg range" data-range="work" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div></div>
+    <div class="wk-grid" data-draw="work" data-source="orders_monthly" data-label="고른 공종의 건설수주 12개월 합계 추이"></div>
+    <p class="note" id="wk-note">칸마다 세로 눈금이 다릅니다. 선의 높이가 아니라 모양을 비교하고, 금액은 칸 위의 숫자로 비교하세요.</p>
+    <details class="co-parts"><summary><span data-draw="ref-label">—</span> 누계를 전년과 비교한 표 보기</summary>
+      <div class="tw"><table class="co-cmp"><thead><tr><th>공종</th><th class="num">선택 기간</th><th class="num">전년 동기</th><th class="num">증감률</th></tr></thead><tbody data-draw="work-table" data-source="work_compare"></tbody></table></div>
+    </details>
     <p class="src">출처: 국가데이터처 「건설경기동향조사」 발주자/공종별 건설수주액 (KOSIS)</p>
-    <p class="since">조경공사는 2009년부터 따로 집계되어 그 전 값이 없습니다.</p>
+    <p class="since">조경공사는 2009년부터 따로 집계되어 그 전 값이 없습니다. 옛 금액은 당시 물가 그대로라 작아 보입니다.</p>
   </div>
 
   </section>
@@ -506,7 +531,7 @@
   }
   window.CM = { f1, f0, sg, col, WORK, P, ytd, shift, outField, pct, pctTxt, tone, GOOD: 'var(--good)', BAD: 'var(--bad)' };
 
-  document.querySelectorAll('.cm .sw[data-c]').forEach((s) => { s.style.background = col(+s.dataset.c); s.style.borderColor = col(+s.dataset.c); });
+  document.querySelectorAll('.cm .sw[data-c], .cm .wk-row i[data-c]').forEach((s) => { s.style.background = col(+s.dataset.c); s.style.borderColor = col(+s.dataset.c); });
 
   // controls
   const ctl = { 'f-year': 'ref_year', 'f-month': 'ref_month', 'f-work': 'work', 'f-owner': 'owner' };
@@ -560,7 +585,7 @@
         if (cur.has(r.month)) a.cur += +r.value;
         if (prev.has(r.month)) { a.prev += +r.value; a.had = true; }
       });
-      return Object.values(acc).map((a) => ({ work_code: a.work_code, work: a.work, group: a.work_code[0] === '1' ? '건축' : '토목', level: a.work_code.length === 1 ? 1 : 2, cur: Math.round(a.cur / 1e3) / 10, prev: Math.round(a.prev / 1e3) / 10, had: a.had, yoy: window.CM.pct(a.cur, a.prev) }));
+      return Object.values(acc).map((a) => ({ work_code: a.work_code, work: a.work, group: a.work_code[0] === '1' ? '건축' : '토목', level: a.work_code.length === 1 ? 1 : 2, cur: a.cur / 1e4, prev: a.prev / 1e4, had: a.had, yoy: window.CM.pct(a.cur, a.prev) }));
     }
   });
 
@@ -813,28 +838,6 @@
       .on('pointerleave', () => { cross.style('display', 'none'); tip.style('display', 'none'); dots.forEach((d) => d.style('display', 'none')); });
   }
 
-  // ---------- grouped horizontal bars (prev vs cur) ----------
-  function hGroup(el, rows) {
-    const rowH = 30, h = rows.length * rowH + 28;
-    const { svg, tip, w } = frame(el, h);
-    const lw = textW(svg, rows.map((r) => r.label)) + 12;
-    const rw = textW(svg, ['+000.0%', '신규']) + 12;
-    const m = { t: 4, r: rw, b: 24, l: lw };
-    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.a, r.b)) || 1]).nice().range([m.l, w - m.r]);
-    const y = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.t, h - m.b]).padding(0.18);
-    const yi = d3.scaleBand().domain(['a', 'b']).range([0, y.bandwidth()]).padding(0.08);
-    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 70))).tickSize(-(h - m.t - m.b)).tickFormat(f0));
-    svg.append('g').selectAll('text').data(rows).join('text').attr('x', m.l - 8).attr('y', (d) => y(d.key) + y.bandwidth() / 2 + 4).attr('text-anchor', 'end')
-      .style('font-weight', (d) => (d.strong ? 600 : null)).style('fill', (d) => (d.strong ? 'var(--color-fg)' : null)).text((d) => d.label);
-    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('a')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.a) - m.l)).attr('rx', 2).style('fill', 'var(--cds-chart-muted)');
-    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', m.l).attr('y', (d) => y(d.key) + yi('b')).attr('height', yi.bandwidth()).attr('width', (d) => Math.max(0, x(d.b) - m.l)).attr('rx', 2).style('fill', col(0));
-    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', w - m.r + 8).attr('y', (d) => y(d.key) + y.bandwidth() / 2 + 4)
-      .style('fill', (d) => (d.yoy == null ? null : d.yoy >= 0 ? GOOD : BAD)).style('font-weight', 600).text((d) => (d.yoy == null ? (d.b > 0 && d.had ? '신규' : '—') : sg(d.yoy) + '%'));
-    svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.key) - y.step() * y.padding() / 2).attr('height', y.step())
-      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.label, [['선택 기간', f1(d.b) + '조원'], ['전년 동기', f1(d.a) + '조원'], ['증감률', d.yoy == null ? '—' : sg(d.yoy) + '%']]); })
-      .on('pointerleave', () => tip.style('display', 'none'));
-  }
-
   // ---------- diverging horizontal bars ----------
   function hDiv(el, rows, extraTip) {
     const ok = rows.filter((r) => r.v != null);
@@ -883,13 +886,86 @@
     tsLines(el, [{ name: '건설수주', color: col(0), pts: cut('trend', roll(om)) }, { name: '건설기성', color: col(1), pts: cut('trend', roll(qm)) }], { refX: ym(p.ref), unit: '조원', endLabels: true, zeroBase: true });
   });
 
+  // 공종별 장기 흐름: 고른 공종마다 작은 그래프 하나씩. 가로축은 모두 같고 세로 눈금은 칸마다 다르다.
+  const WORKS = Object.entries(window.CM.WORK).filter(([c]) => c.length === 2), TOP = 9;
+  let chosen = null; // null이면 기준 달의 금액이 큰 공종. 직접 고르면 그 목록
+  const jo = (v) => (v >= 1e4 ? f1(v / 1e4) + '조원' : f0(Math.round(v)) + '억원');
+  function workRolls(owner) { // 공종 → [{x, m, y: 최근 12개월 합계(억원)}]
+    const by = d3.group(dash.data('orders_monthly').data.filter((r) => r.owner === owner && r.work_code.length === 2), (r) => r.work_code), out = {};
+    WORKS.forEach(([c]) => {
+      const rs = d3.sort(by.get(c) || [], (r) => r.month); let sum = 0;
+      out[c] = rs.map((r, i) => { sum += +r.value; if (i > 11) sum -= +rs[i - 12].value; return { x: ym(r.month), m: r.month, y: Math.max(0, sum) }; }).slice(11);
+    });
+    return out;
+  }
+  function pickWorks(set) {
+    chosen = set === 'top' ? null : set === 'none' ? [] : WORKS.map(([c]) => c).filter((c) => set === 'all' || c[0] === set);
+    dash.draw('work');
+  }
+  document.getElementById('wk-set').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickWorks(b.dataset.set); });
+  dash.draw('work-ref', (el) => { const p = P(); el.textContent = p.y + '년 ' + p.m + '월'; });
   dash.draw('work', (el) => {
-    if (waitOrFail(el, ['work_compare'])) return;
+    if (waitOrFail(el, ['orders_monthly'])) return;
+    const p = P(), rolls = workRolls(p.owner), at = (c, m) => { const q = rolls[c].find((d) => d.m === m); return q ? q.y : null; };
+    const order = d3.sort(WORKS.map(([c]) => c), (c) => -(at(c, p.ref) || 0));
+    const top = order.slice(0, TOP), sel = new Set(chosen || top);
+    // 고르기 버튼
+    ['1', '2'].forEach((g) => {
+      const box = document.getElementById('wk-' + g), old = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.c : null;
+      box.replaceChildren(...WORKS.map(([c]) => c).filter((c) => c[0] === g).map((c) => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.textContent = window.CM.WORK[c]; b.setAttribute('aria-pressed', sel.has(c));
+        b.addEventListener('click', () => { const s = new Set(sel); if (!s.delete(c)) s.add(c); chosen = [...s]; dash.draw('work'); });
+        return b;
+      }));
+      if (old) box.querySelector('[data-c="' + old + '"]').focus();
+    });
+    const same = (a) => a.length === sel.size && a.every((c) => sel.has(c));
+    const sets = { top, all: order, none: [], 1: order.filter((c) => c[0] === '1'), 2: order.filter((c) => c[0] === '2') };
+    document.querySelectorAll('#wk-set button').forEach((b) => b.setAttribute('aria-pressed', sel.size > 0 && same(sets[b.dataset.set])));
+    document.getElementById('wk-count').textContent = '공종 ' + WORKS.length + '개 중 ' + sel.size + '개 선택' + (sel.size > 1 ? ', 금액이 큰 순서' : '');
+    document.getElementById('wk-note').hidden = sel.size < 2;
+    if (!sel.size) { const e = document.createElement('p'); e.className = 'wk-empty'; e.textContent = '위에서 보고 싶은 공종을 눌러 주세요.'; el.replaceChildren(e); return; }
+    if (!el.clientWidth) return;
+    const lastX = d3.max(order, (c) => (rolls[c].length ? rolls[c][rolls[c].length - 1].x : null)), firstX = d3.min(order, (c) => (rolls[c].length ? rolls[c][0].x : null));
+    const from = span.work ? d3.utcYear.offset(lastX, -span.work) : firstX, refX = ym(p.ref);
+    const cells = order.filter((c) => sel.has(c)).map((c) => {
+      const cell = document.createElement('div'), h = document.createElement('h4'), dot = document.createElement('i'), t = document.createElement('p'), v = document.createElement('b'), y = document.createElement('span');
+      const color = col(c[0] === '1' ? 0 : 2), now = at(c, p.ref), yoy = now == null ? null : window.CM.pct(now, at(c, shift(p.ref, -12)));
+      cell.className = 'wk-cell'; dot.style.background = color; h.append(dot, window.CM.WORK[c]); v.textContent = now == null ? '—' : jo(now); y.textContent = window.CM.pctTxt(yoy); window.CM.tone(y, yoy); t.append(v, y); cell.append(h, t);
+      return { c, cell, color };
+    });
+    el.replaceChildren(...cells.map((q) => q.cell));
+    cells.forEach(({ c, cell, color }) => {
+      const pts = rolls[c].filter((d) => d.x >= from), cs = getComputedStyle(cell), w = cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H2 = 128;
+      const svg = d3.select(cell).append('svg').attr('width', w).attr('height', H2).attr('role', 'img').attr('aria-label', window.CM.WORK[c] + ' 건설수주 최근 12개월 합계 추이');
+      if (!pts.length) { svg.append('text').attr('x', w / 2).attr('y', H2 / 2).attr('text-anchor', 'middle').text('자료 없음'); return; }
+      const mx = d3.max(pts, (d) => d.y) || 1, big = mx >= 1e4, div = big ? 1e4 : 1, sc = d3.scaleLinear().domain([0, mx / div]).nice(3), ticks = sc.ticks(3);
+      const tf = (k) => (k ? f0(k) + (big ? '조' : '억') : '0'), lw = textW(svg, ticks.map(tf)) + 6, m = { t: 8, r: 8, b: 20, l: lw };
+      sc.range([H2 - m.b, m.t]); const yy = (d) => sc(d.y / div), x = d3.scaleUtc().domain([from, lastX]).range([m.l, w - m.r]);
+      svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(sc).tickValues(ticks).tickSize(-(w - m.l - m.r)).tickFormat(tf));
+      const [y0, y1] = [from.getUTCFullYear(), lastX.getUTCFullYear()], gap = Math.max(1, Math.ceil((y1 - y0) / Math.max(1, Math.floor((w - m.l) / 46)) / 5) * 5);
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H2 - m.b})`).call(d3.axisBottom(x).tickValues(d3.range(Math.ceil((y0 + 0.5) / gap) * gap, y1 + 1, gap).map((k) => ym(k + '-01')).filter((d) => d >= from && x(d) < w - 12)).tickSize(0).tickPadding(7).tickFormat(d3.utcFormat('%Y')));
+      svg.append('path').datum(pts).style('fill', color).attr('fill-opacity', 0.12).attr('d', d3.area().x((d) => x(d.x)).y0(sc(0)).y1(yy));
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', color).attr('stroke-width', 2).attr('d', d3.line().x((d) => x(d.x)).y(yy));
+      const mark = svg.append('circle').attr('r', 4).style('fill', color).style('stroke', 'var(--color-panel)').attr('stroke-width', 2), put = (d) => mark.style('display', d ? null : 'none').attr('cx', d ? x(d.x) : 0).attr('cy', d ? yy(d) : 0);
+      const home = pts.find((d) => +d.x === +refX); put(home);
+      const tip = d3.select(cell).append('div').attr('class', 'tip').style('display', 'none');
+      svg.append('rect').attr('fill', 'transparent').attr('x', m.l).attr('width', w - m.l - m.r).attr('height', H2)
+        .on('pointermove', (ev) => {
+          const d = pts[d3.bisector((q) => q.x).center(pts, x.invert(d3.pointer(ev)[0]))], k = window.CM.pct(d.y, at(c, shift(d.m, -12))); put(d);
+          showTip(tip, cell, 0, 0, +d.m.slice(0, 4) + '년 ' + +d.m.slice(5) + '월', [['12개월 합계', jo(d.y)], ['전년 대비', window.CM.pctTxt(k)]]);
+          tip.style('left', Math.max(-4, Math.min(cell.clientWidth - tip.node().offsetWidth + 4, x(d.x) - tip.node().offsetWidth / 2)) + 'px').style('top', -tip.node().offsetHeight - 4 + 'px');
+        })
+        .on('pointerleave', () => { put(home); tip.style('display', 'none'); });
+    });
+  });
+  dash.draw('work-table', (tb) => {
     const d = dash.data('work_compare').data || [];
-    const order = ['1', '11', '12', '13', '14', '15', '2', '21', '22', '23', '24', '25', '26', '27', '28', '29', '2A', '2B', '2C'];
-    const rows = order.map((c) => d.find((r) => r.work_code === c)).filter(Boolean)
-      .map((r) => ({ key: r.work_code, label: (r.level === 1 ? r.group + ' 전체' : '· ' + r.work), strong: r.level === 1, a: +r.prev, b: +r.cur, had: r.had, yoy: r.yoy }));
-    hGroup(el, rows);
+    tb.replaceChildren(...['1', ...WORKS.map(([c]) => c).filter((c) => c[0] === '1'), '2', ...WORKS.map(([c]) => c).filter((c) => c[0] === '2')].map((c) => d.find((r) => r.work_code === c)).filter(Boolean).map((r) => {
+      const tr = document.createElement('tr'), td = (t, n) => { const e = document.createElement('td'); e.textContent = t; if (n) e.className = 'num'; tr.appendChild(e); return e; };
+      const name = td(r.level === 1 ? r.group + ' 전체' : r.work); if (r.level === 1) tr.style.fontWeight = 700; else name.style.paddingLeft = '16px';
+      td(jo(r.cur * 1e4), 1); td(r.had ? jo(r.prev * 1e4) : '—', 1); window.CM.tone(td(window.CM.pctTxt(r.yoy), 1), r.yoy); return tr;
+    }));
   });
 
   dash.draw('region-orders', (el) => {
