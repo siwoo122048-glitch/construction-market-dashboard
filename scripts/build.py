@@ -79,10 +79,7 @@ def main():
     orders = list(csv.DictReader(open(os.path.join(DATA, "orders_monthly.csv"), encoding="utf-8")))
     latest = max(r["month"] for r in orders)
     ly, lm = int(latest[:4]), int(latest[5:])
-    proj = [r["month"] for r in json.load(open(os.path.join(DATA, "lead_lag.json"), encoding="utf-8"))["rows"] if r["kind"] == "projection"]
-    n1, n12 = add_months(latest, 1), add_months(latest, 12)
-    full_years = [y for y in sorted({m[:4] for m in proj}) if sum(1 for m in proj if m[:4] == y) == 12]
-    far = full_years[-1] if full_years else proj[-1][:4]
+    n1 = add_months(latest, 1)
     # KOSIS 자료를 마지막으로 받은 날 (fetch_kosis.py 가 기록)
     today = datetime.date.fromisoformat(open(os.path.join(DATA, "fetched.txt"), encoding="utf-8").read().strip())
 
@@ -90,13 +87,14 @@ def main():
     s = sub(s, "KOSIS 월별 자료는 2026년 10월까지 반영", f"KOSIS 월별 자료는 {ko(latest)}까지 반영")
     years = "".join(f"<option>{y}</option>" for y in range(ly, int(min(r["month"] for r in orders)[:4]), -1))
     s = sub(s, "<option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option>", years)
-    s = sub(s, "앞으로 12개월(2026년 11월–2027년 10월)", f"앞으로 12개월({ko(n1)}–{ko(n12)})")
-    s = sub(s, "2028년은 평균", f"{far}년은 평균")
     s = sub(s, "2026년 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. 2026년 11월 이후를 고르면 가장 최근 달(10월)로 계산합니다.",
             f"최근 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. {ko(n1)} 이후를 고르면 가장 최근 달({ko(latest)})로 계산합니다.")
     s = sub(s, "원자료는 KOSIS OpenAPI로 2026년 12월 18일에 받은 파일입니다. 새 달 자료는 파일을 다시 받아 올려야 반영됩니다.",
             f"원자료는 KOSIS OpenAPI로 {today.year}년 {today.month}월 {today.day}일에 자동으로 받았습니다. 매달 자동으로 새로 받습니다.")
-    full = json.load(open(os.path.join(DATA, "lead_lag.json"), encoding="utf-8"))["full"]
+    lead = json.load(open(os.path.join(DATA, "lead_lag.json"), encoding="utf-8"))
+    full, test = lead["full"], lead["test"]
+    s = sub(s, "2020년 12월부터 매달 그때까지의 자료로만 다시 추정해 보니 실제와 평균 9.9%p 어긋났고, 증가·감소 방향을 맞힌 경우는 99%",
+            f"{ko(test['from'])}부터 매달 그때까지의 자료로만 다시 추정해 보니 실제와 평균 {test['mae']}%p 어긋났고, 증가·감소 방향을 맞힌 경우는 {test['direction']}%")
     s = sub(s, "시차는 22개월, 상관계수는 0.55", f"시차는 {full['lag']}개월, 상관계수는 {full['corr']:.2f}")
     s = sub(s, "const DRILL = null;", "const DRILL = " + open(os.path.join(DATA, "sigungu_map.json"), encoding="utf-8").read().strip() + ";")
     s = sub(s, "const MAP = null;", "const MAP = " + open(os.path.join(DATA, "korea_map.json"), encoding="utf-8").read().strip() + ";")
@@ -104,8 +102,6 @@ def main():
     s = sub(s, "let y = +(p.ref_year || 2026), m = +(p.ref_month || 10);", f"let y = +(p.ref_year || {ly}), m = +(p.ref_month || {lm});")
     s = sub(s, "if (ref > LATEST) { ref = LATEST; y = 2026; m = 10; }", f"if (ref > LATEST) {{ ref = LATEST; y = {ly}; m = {lm}; }}")
     s = sub(s, "const defaults = { ref_year: '2026', ref_month: '10',", f"const defaults = {{ ref_year: '{ly}', ref_month: '{lm}',")
-    s = sub(s, "r.month >= '2026-11' && r.month <= '2027-10'", f"r.month >= '{n1}' && r.month <= '{n12}'")
-    s = sub(s, "r.month.slice(0, 4) === '2028'", f"r.month.slice(0, 4) === '{far}'")
     s = sub(s, "계산 코드는 출처 패널의 \"수주→기성 시차 분석\"에서 볼 수 있습니다.", "계산 코드는 저장소의 scripts/lead_lag.py에 있습니다.")
 
     shim = """

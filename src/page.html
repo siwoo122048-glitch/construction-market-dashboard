@@ -209,7 +209,7 @@
   <p class="eyebrow">KOSIS 국가통계 기반 · 국내 건설경기</p>
   <h1 id="title" class="sr-only">국내 건설시장 동향 대시보드</h1>
   <p class="lede" id="takeaway"><b data-draw="ref-label">—</b> 누계 건설수주(<span data-draw="sel-label">—</span>)는 <b data-draw="t-orders" data-source="snap" data-field="cur" data-where="metric=orders">—</b>조원으로 전년 동기 대비 <span class="pill" data-draw="t-orders-yoy" data-source="snap" data-field="yoy" data-where="metric=orders">—</span> 변했고, 실제 공사 실적인 건설기성은 <span class="pill" data-draw="t-output-yoy" data-source="snap" data-field="yoy" data-where="metric=output">—</span> 변했습니다.</p>
-  <ul class="meta-list"><li>KOSIS 월별 자료는 2026년 10월까지 반영</li><li>금액 단위 조원</li><li>아래에서 기간, 공종, 발주자를 고르면 모든 비교가 함께 바뀝니다</li></ul>
+  <ul class="meta-list"><li>KOSIS 월별 자료는 2026년 10월까지 반영</li><li>금액 단위 조원</li><li>공종·발주자는 개요와 공종별 화면에, 기간은 지역별·공사비·앞으로의 동향에도 적용됩니다</li></ul>
 
   <div class="controls" id="controls">
     <div class="controls-title">조회 조건 <span>기준 연도 1월부터 고른 달까지의 누계를 전년 같은 기간과 비교합니다</span></div>
@@ -284,6 +284,7 @@
     <div class="chart" data-draw="trend" data-source="orders_monthly output_monthly" data-label="건설수주와 건설기성 12개월 누계 선 차트"></div>
     <p class="src">출처: 국가데이터처 「건설경기동향조사」 (KOSIS)</p>
     <p class="since">건설기성은 1997년 7월분부터 공표된 통계라 그 전 자료가 없습니다. 옛 수주 금액은 당시 물가 그대로라 작아 보입니다.</p>
+    <p class="since">전체 수주에는 공공·민간 말고도 민자사업과 국내 외국기관 발주가 들어 있어, 공공과 민간을 더한 값보다 큽니다.</p>
   </div>
 
   </section>
@@ -483,13 +484,13 @@
   </div>
   <div class="card" id="card-outlook" data-embeddable style="margin-top: var(--cds-gap-md);">
     <h3>수주가 기성으로 이어지는 시차와 기성 전망</h3>
-    <p class="outlook-text">2015년 이후 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 앞으로 12개월(2026년 11월–2027년 10월) 기성 증감률은 평균 <span class="pill" data-draw="proj-near" data-source="proj_summary" data-field="avg" data-where="period=next12">—</span>, 2028년은 평균 <span class="pill" data-draw="proj-2028" data-source="proj_summary" data-field="avg" data-where="period=2028">—</span>로 추정됩니다.</p>
+    <p class="outlook-text">2015년 이후 자료에서 수주 증감률은 약 <b data-draw="lag" data-source="best_lag" data-field="lag" data-row="0">—</b>개월 뒤의 기성 증감률과 가장 잘 맞았습니다(상관계수 <b data-draw="lag-corr" data-source="best_lag" data-field="corr" data-row="0">—</b>). 이 관계를 그대로 적용하면 연간 기성 증감률은 <span data-draw="proj-years" data-source="proj_years">—</span>로 추정됩니다(그해 1–12월 합계를 전년과 비교).</p>
     <p class="sub">12개월 누계 기준 전년 동기 대비 % · 수주 선은 시차만큼 오른쪽으로 옮겨 그려, 두 선이 겹쳐 보이면 시차 관계가 맞는 것입니다</p>
-    <div class="legend"><span><i class="sw line" data-c="0"></i>건설기성 증감률 (실적)</span><span><i class="sw dashed" data-c="0"></i>건설기성 증감률 (추정)</span><span><i class="sw band" data-c="0"></i>추정 범위 (95%)</span><span><i class="sw line" data-c="1"></i>건설수주 증감률 (시차만큼 이동)</span></div>
+    <div class="legend"><span><i class="sw line" data-c="0"></i>건설기성 증감률 (실적)</span><span><i class="sw dashed" data-c="0"></i>건설기성 증감률 (추정)</span><span><i class="sw band" data-c="0"></i>추정 범위 (과거 오차의 95%)</span><span><i class="sw line" data-c="1"></i>건설수주 증감률 (시차만큼 이동)</span></div>
     <div class="seg range" data-range="outlook" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
     <div class="chart" data-draw="outlook" data-source="lead_lag best_lag" data-label="수주와 기성 증감률 및 기성 전망 선 차트"></div>
     <p class="since">건설기성이 1997년 7월부터 있어 증감률은 1999년부터 나옵니다. 추정은 2015년 이후 자료로 했고, 전체 기간으로 구하면 시차는 22개월, 상관계수는 0.55로 관계가 더 약합니다.</p>
-    <p class="note">추정은 수주 한 가지만 쓴 단순 회귀 결과로, 금리·정책·공사비 같은 다른 요인은 반영하지 않았습니다. 추정 범위가 넓으니 방향을 보는 참고용으로만 쓰세요. 계산 코드는 출처 패널의 "수주→기성 시차 분석"에서 볼 수 있습니다.</p>
+    <p class="note">추정은 수주 한 가지만 쓴 단순 회귀 결과로, 금리·정책·공사비 같은 다른 요인은 반영하지 않았습니다. 2020년 12월부터 매달 그때까지의 자료로만 다시 추정해 보니 실제와 평균 9.9%p 어긋났고, 증가·감소 방향을 맞힌 경우는 99%였습니다. 추정 범위는 이 오차로 정했습니다. 참고용으로만 쓰세요. 계산 코드는 출처 패널의 "수주→기성 시차 분석"에서 볼 수 있습니다.</p>
   </div>
 
   </section>
@@ -525,7 +526,7 @@
       <li><b>건설기성</b>: 실제로 시공된 공사 실적. 지금 현장의 활동량을 보여줍니다. 기성 자료는 건축·토목 구분만 있어, 세부 공종을 고르면 그 공종이 속한 건축 또는 토목 전체로 비교합니다. 발주자 선택은 기성에 반영되지 않습니다.</li>
       <li><b>건설공사비지수</b>: 공사에 드는 재료·노무·장비 비용의 변화를 2020년 = 100으로 나타낸 지수입니다.</li>
       <li><b>시공능력평가액</b>: 국토교통부가 공사 실적, 경영 상태, 기술 능력, 신인도를 합쳐 매년 7월 말 공시하는 회사별 평가액입니다. 회사가 1건의 공사를 맡을 수 있는 능력을 금액으로 나타낸 것이며 매출이 아닙니다.</li>
-      <li><b>회사별 자료의 범위</b>: 종합건설사는 종합건설업 5개 업종(2007년부터), 전문건설업체는 전문건설업 12개 업종(지금의 업종 체계가 시작된 2021년부터)입니다. 기계설비·가스, 전기, 정보통신, 소방 공사업은 다른 기관이 공시해 들어 있지 않습니다. 전문건설업 순위는 공시에 없어 업종 안에서 평가액 순으로 매겼습니다. 공사실적은 공시 전년도 1년의 금액이고, 규모 구간은 이 사이트가 정한 기준입니다. 한 회사가 업종마다 따로 평가받으므로 업종 간 평가액을 더하면 안 됩니다.</li>
+      <li><b>회사별 자료의 범위</b>: 종합건설사는 종합건설업 5개 업종(2007년부터), 전문건설업체는 전문건설업 12개 업종(새 업종으로 처음 공시된 2021년부터)입니다. 기계설비·가스, 전기, 정보통신, 소방 공사업은 다른 기관이 공시해 들어 있지 않습니다. 전문건설업 순위는 공시에 없어 업종 안에서 평가액 순으로 매겼습니다. 공사실적은 공시 전년도 1년의 금액이고, 규모 구간은 이 사이트가 정한 기준입니다. 한 회사가 업종마다 따로 평가받으므로 업종 간 평가액을 더하면 안 됩니다.</li>
       <li><b>성장 지수</b>: 회사마다 공시에 처음 나온 해(종합은 가장 이르면 2007년, 전문은 2021년)의 평가액을 100으로 놓고 본 값입니다.</li>
       <li>이 대시보드의 수주는 국가데이터처 「건설경기동향조사」 기준이라, 대한건설협회 「건설수주동향조사」(첫 버전에서 사용)보다 금액이 작습니다. 조사 대상 업체가 다르기 때문입니다.</li>
       <li>2026년 월별 자료 일부는 잠정치로, 확정치 발표 때 바뀔 수 있습니다. 2026년 11월 이후를 고르면 가장 최근 달(10월)로 계산합니다.</li>
@@ -681,18 +682,11 @@
     fn: (lag_corr) => { const b = d3.greatest(lag_corr, (r) => +r.corr); return b ? [{ lag: +b.lag, corr: +b.corr }] : []; }
   });
 
-  dash.calc('proj_summary', {
-    title: '기성 증감률 추정 요약',
-    description: '시차 회귀로 추정한 기성 증감률(12개월 누계 기준)의 구간 평균(%)',
+  dash.calc('proj_years', {
+    title: '기성 연간 증감률 추정',
+    description: '시차 회귀로 추정한 12월의 12개월 누계 증감률(%). 1–12월 합계를 전년과 비교한 연간 증감률과 같다',
     inputs: ['lead_lag'],
-    fn: (lead_lag) => {
-      const pr = lead_lag.filter((r) => r.kind === 'projection');
-      const avg = (rs) => (rs.length ? Math.round(d3.mean(rs, (r) => +r.output_yoy) * 10) / 10 : null);
-      return [
-        { period: 'next12', avg: avg(pr.filter((r) => r.month >= '2026-11' && r.month <= '2027-10')) },
-        { period: '2028', avg: avg(pr.filter((r) => r.month.slice(0, 4) === '2028')) }
-      ];
-    }
+    fn: (lead_lag) => lead_lag.filter((r) => r.kind === 'projection' && r.month.endsWith('-12')).slice(-2).map((r) => ({ year: +r.month.slice(0, 4), yoy: Math.round(+r.output_yoy * 10) / 10 }))
   });
 
   // ---------- text drawings ----------
@@ -728,8 +722,10 @@
   function calcRow(src, i, field) { const d = dash.data(src); return d.status === 'ok' && d.data && d.data[i] ? d.data[i][field] : null; }
   dash.draw('lag', (el) => { const v = calcRow('best_lag', 0, 'lag'); el.textContent = v == null ? '—' : v; });
   dash.draw('lag-corr', (el) => { const v = calcRow('best_lag', 0, 'corr'); el.textContent = v == null ? '—' : d3.format('.2f')(v); });
-  dash.draw('proj-near', (el) => { const v = calcRow('proj_summary', 0, 'avg'); el.textContent = pctTxt(v); tone(el, v); });
-  dash.draw('proj-2028', (el) => { const v = calcRow('proj_summary', 1, 'avg'); el.textContent = pctTxt(v); tone(el, v); });
+  dash.draw('proj-years', (el) => {
+    const ys = dash.data('proj_years').data || [];
+    el.replaceChildren(...ys.flatMap((r, i) => { const v = document.createElement('span'); v.className = 'pill'; v.textContent = pctTxt(r.yoy); tone(v, r.yoy); return [(i ? ', ' : '') + r.year + '년 ', v]; }));
+  });
 
   // ---------- tables ----------
   dash.draw('signals', (tb) => {
@@ -1200,7 +1196,7 @@
     spec: { name: '전문건설업체', src: 'specialty.js', suffix: ' 업종', min: 1e3, minT: '10억원', hint: '회사 이름 입력 (예: 삼호개발)',
       size: [['500억원 이상', 5e4], ['100억–500억원', 1e4], ['50억–100억원', 5e3], ['20억–50억원', 2e3], ['10억–20억원', 1e3], ['10억원 미만', -Infinity]],
       intro: '대한전문건설협회(국토교통부 위탁)가 매년 7월 말 공시하는 전문건설업체 전체의 시공능력평가 자료입니다. 종합건설사와는 평가하는 업종이 달라 따로 비교합니다.', cite: '출처: 대한전문건설협회 「전문건설업 시공능력평가 공시」.',
-      since: '전문건설업은 2021년에 업종이 12개로 통합됐습니다. 그 전은 업종 구분이 달라 이어서 비교할 수 없어 2021년부터 보여줍니다.' }
+      since: '전문건설업은 28개 업종이 14개로 통합되어 2022년부터 시행됐고, 협회는 2021년 공시부터 새 업종으로 평가액을 냈습니다. 그 전은 업종 구분이 달라 넣지 않았습니다. 14개 중 기계설비·가스 관련 2개는 다른 협회가 공시합니다.' }
   };
   let kind = 'gen', K = KIND.gen, FIELD = K.field, SIZE = K.size;
   const MAX = 5, PER = 20;
