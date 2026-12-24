@@ -1057,20 +1057,21 @@
   const full = (n) => (dRegion === '광주·전남' && n.endsWith('구') ? '광주 ' + n : n); // 광주와 전남을 합쳐 보므로 자치구 앞에 광주를 붙인다
   const permitYear = () => { // 해 → 지역 → 국토교통부 시도 집계(㎡). 12개월이 다 있는 해만
     const sum = d3.rollup(dash.data('permit_start_monthly').data.filter((q) => q.permit_area != null && q.region !== '전국'), (g) => (g.length === 12 ? d3.sum(g, (q) => +q.permit_area) * 1000 : null), (q) => +q.month.slice(0, 4), (q) => q.region);
-    return (y, n) => (sum.get(y) && sum.get(y).get(n)) || null;
+    const at = (y, n) => (sum.get(y) && sum.get(y).get(n)) || null;
+    at.last = d3.max([...sum].filter(([, m]) => [...m.values()].some(Boolean)), ([y]) => y);
+    return at;
   };
   const drawDrill = () => { dash.draw('drill-nation'); dash.draw('drill'); };
   function drillTo(region) { dRegion = region; drawDrill(); if (innerWidth <= 900) $d('dr-side').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  const opt = (sel, items, v) => { sel.replaceChildren(...items.map((t) => { const o = document.createElement('option'); o.value = t; o.textContent = t; return o; })); sel.value = v; };
+  const opt = (sel, items, v, name = (t) => t) => { sel.replaceChildren(...items.map((t) => { const o = document.createElement('option'); o.value = t; o.textContent = name(t); return o; })); sel.value = v; };
   $d('dr-region').addEventListener('change', (e) => { dRegion = e.target.value; drawDrill(); });
   $d('dr-year').addEventListener('change', (e) => { dYear = +e.target.value; drawDrill(); });
   dash.draw('drill-nation', (el) => {
     if (waitOrFail(el, ['sigungu_permits', 'permit_start_monthly'])) return;
-    // 시도와 시군구를 같은 해로 맞추려고, 시군구 자료가 있는 해까지만 고르게 한다
-    const ys = d3.extent(dash.data('sigungu_permits').data, (q) => +q.year), ref = P().y; if (ref !== dRef) { dRef = ref; dYear = null; } // 맨 위의 기준 연도를 바꾸면 따라간다
+    // 시군구 자료가 시도보다 늦게 나온다. 처음에는 둘 다 있는 해를 보여 주고, 시도만 있는 해도 고를 수 있게 한다
+    const at = permitYear(), ys = d3.extent(dash.data('sigungu_permits').data, (q) => +q.year), ref = P().y; if (ref !== dRef) { dRef = ref; dYear = null; } // 맨 위의 기준 연도를 바꾸면 따라간다
     if (dYear == null) dYear = Math.max(ys[0] + 1, Math.min(ys[1], ref));
-    opt($d('dr-year'), d3.range(ys[1], ys[0], -1), dYear); opt($d('dr-region'), Object.keys(MAP.regions), dRegion); $d('dr-when').textContent = dYear + '년 1년간';
-    const at = permitYear();
+    opt($d('dr-year'), d3.range(Math.max(ys[1], at.last), ys[0], -1), dYear, (y) => (y > ys[1] ? y + ' (시도만)' : y)); opt($d('dr-region'), Object.keys(MAP.regions), dRegion); $d('dr-when').textContent = dYear + '년 1년간';
     koreaMap(el, Object.keys(MAP.regions).map((n) => ({ label: n, area: ['서울', '인천', '경기'].includes(n) ? '수도권' : '지방', v: window.CM.pct(at(dYear, n), at(dYear - 1, n)), cur: at(dYear, n) })), (q) => [[dYear + '년', q.cur == null ? '—' : man(q.cur)]], drillTo, dRegion);
   });
   dash.draw('drill', (el) => {
@@ -1080,6 +1081,8 @@
     if (!M) return say(dRegion + '은 시군구가 없는 단일 시라 더 나눠 볼 수 없습니다.');
     const D = drillData(dRegion);
     $d('dr-since').textContent = '시군구 자료는 1년에 한 번 나와 ' + d3.max(Object.keys(D.years), Number) + '년이 가장 최근입니다. 시도 집계와 견줘 볼 수 있는 2011년분부터 씁니다. 작은 시군구는 큰 건물 하나로도 증감률이 크게 바뀝니다.';
+    const last = d3.max(dash.data('sigungu_permits').data, (q) => +q.year);
+    if (dYear > last) return say(dYear + '년 시군구 자료는 아직 나오지 않았습니다. 지금은 ' + last + '년이 가장 최근이고, 새 자료가 KOSIS에 올라오면 자동으로 추가됩니다.');
     if (!D.usable.includes(dYear)) return say(dRegion + '의 ' + dYear + '년 시군구 증감률은 보여 드릴 수 없습니다. ' + dYear + '년이나 ' + (dYear - 1) + '년의 시군구 자료가 없거나, 합계가 국토교통부 집계와 2배 넘게 다릅니다. 볼 수 있는 해: ' + D.usable.join(', '));
     const a = D.years[dYear], b = D.years[dYear - 1];
     const rows = d3.sort(M.units.map((u) => { const cur = a.v.has(u.n) ? a.v.get(u.n) : null, prev = b.v.has(u.n) ? b.v.get(u.n) : null; return { n: u.n, cur, prev, v: cur == null ? null : window.CM.pct(cur, prev) }; }), (q) => (q.v == null ? Infinity : -q.v));
