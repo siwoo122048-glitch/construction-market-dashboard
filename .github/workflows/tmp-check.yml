@@ -1,0 +1,21 @@
+name: 임시 자료 대조
+on:
+  push:
+    branches: [claude/project-thread-85dygl]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {n: [1, 2, 3]}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env: {KOSIS_API_KEY: "${{ secrets.KOSIS_API_KEY }}"}
+        run: |
+          curl -sS -o /dev/null -m 20 --retry 1 --retry-all-errors https://kosis.kr/openapi/ || exit 1
+          python3 scripts/tmp_check.py > out.json
+      - uses: actions/upload-artifact@v4
+        with: {name: "raw-${{ matrix.n }}", path: out.json, retention-days: 1}
