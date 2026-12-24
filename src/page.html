@@ -54,7 +54,7 @@
 @media (max-width: 640px) { .cm .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .cm .wk-cell { padding: 10px 8px 4px; } .cm .wk-cell p b { display: block; font-size: 16px; } .cm .wk-cell h4 { font-size: 13px; } }
 .cm .src { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
 .cm .chart { position: relative; min-height: 260px; }
-.cm .chart.tall { min-height: 440px; }
+.cm .chart.tall { min-height: 440px; } .cm #card-cost .chart { min-height: 210px; }
 .cm .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
 .cm .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cm .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
@@ -178,7 +178,7 @@
 .cm .co-legend button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13px; font-weight: 600; color: var(--color-fg); background: #fff; border: 1px solid #d5dde7; border-radius: 999px; padding: 6px 11px; cursor: pointer; }
 .cm .co-legend button[aria-pressed="true"] { border-color: var(--navy); background: #e3edf9; } .cm .co-legend i { width: 14px; height: 4px; border-radius: 2px; }
 .cm .co-legend button:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
-.cm .co-trend .sub { margin: 8px 0; } .cm .co-trend svg .vlab { font-size: 13px; font-weight: 600; }
+.cm .co-trend .sub { margin: 8px 0; } .cm .co-trend svg .vlab, .cm #card-cost svg .vlab { font-size: 13px; font-weight: 600; }
 .cm .co-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: #3d4b5c; margin: 8px 0; } .cm .co-key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
 .cm .p0 { background: #1e3a5f; color: #fff; } .cm .p1 { background: #4f7fb5; color: #fff; } .cm .p2 { background: #9dc0e6; color: #14202e; } .cm .p3 { background: #d3dce6; color: #14202e; }
 .cm .co-seg { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 10px; align-items: center; font-size: 14px; margin: 6px 0; } .cm .co-seg .nm { overflow-wrap: anywhere; line-height: 1.25; }
@@ -439,10 +439,15 @@
   <h2 id="sec-cost">공사비</h2>
   <div class="card" id="card-cost" data-embeddable>
     <h3>건설공사비지수 (2020 = 100)</h3>
-    <p class="sub">월별 · 세로선이 선택한 기준 달</p>
-    <div class="legend"><span><i class="sw line" data-c="0"></i>건설 전체</span><span><i class="sw line" data-c="1"></i>주거용 건물</span><span><i class="sw line" data-c="2"></i>비주거용 건물</span><span><i class="sw line" data-c="3"></i>토목</span></div>
+    <p class="sub">위는 공사비가 얼마나 올랐는지, 아래는 어느 공사가 더 올랐는지 봅니다 · 세로선이 선택한 기준 달</p>
     <div class="seg range" data-range="cost" role="group" aria-label="볼 기간"><button type="button" data-y="0" aria-pressed="true">전체 기간</button><button type="button" data-y="10" aria-pressed="false">최근 10년</button></div>
-    <div class="chart" data-draw="cost" data-source="cost_index_monthly" data-label="건설공사비지수 월별 선 차트"></div>
+    <h4>건설 전체 공사비지수</h4>
+    <p class="sub" data-draw="cost-now">—</p>
+    <div class="chart" data-draw="cost" data-source="cost_index_monthly" data-label="건설 전체 공사비지수 월별 선 차트"></div>
+    <h4>건설 전체와의 차이</h4>
+    <p class="sub">0% = 건설 전체 지수 · 선이 올라가면 전체보다 빨리, 내려가면 전체보다 천천히 오른 것입니다. 모두 2020년을 100으로 맞춘 지수라서, 위에 있다고 공사비 금액이 더 비싸다는 뜻은 아닙니다.</p>
+    <div class="legend"><span><i class="sw line" data-c="0"></i>토목</span><span><i class="sw line" data-c="2"></i>비주거용 건물</span><span><i class="sw line" data-c="1"></i>주거용 건물</span></div>
+    <div class="chart" data-draw="cost-gap" data-source="cost_index_monthly" data-label="토목·비주거용·주거용 공사비지수가 건설 전체 지수와 몇 % 차이 나는지 보여 주는 월별 선 차트"></div>
     <p class="src">출처: 한국건설기술연구원 「건설공사비지수」 (KOSIS)</p>
     <p class="since">2004년부터 발행된 지수이고 2000년분까지만 제공되어, 1990년대 자료가 없습니다.</p>
   </div>
@@ -772,6 +777,7 @@
     tip.html('');
     tip.append('b').text(title);
     rows.forEach(([k, v]) => { const d = tip.append('div'); d.append('span').text(k); d.append('span').text(v); });
+    tip.style('left', '0px').style('display', 'block'); // 보이는 상태에서 재야 너비가 나온다
     const tw = tip.node().offsetWidth, cw = el.clientWidth;
     let left = x + 14; if (left + tw > cw) left = Math.max(0, x - tw - 14);
     tip.style('left', left + 'px').style('top', Math.max(0, y - 12) + 'px').style('display', 'block');
@@ -804,7 +810,7 @@
     const yFmt = opts.yFmt || f0;
     const lw = textW(svg, y.ticks(5).map(yFmt)) + 10;
     const endW = opts.endLabels && w > 460 ? textW(svg, series.map((s) => s.name)) + 12 : opts.endText ? textW(svg, series.map((s) => (w > 560 ? s.name + ' ' : '') + s.end)) * 1.15 + 14 : 20;
-    const m = { t: 12, r: endW, b: 24, l: lw };
+    const m = { t: 12, r: endW, b: 24, l: lw, ...opts.side };
     y.range([h - m.b, m.t]);
     const xs = series.flatMap((s) => s.pts.map((p) => p.x)).concat(opts.band ? opts.band.map((b) => b.x) : []);
     const x = d3.scaleUtc().domain(d3.extent(xs)).range([m.l, w - m.r]);
@@ -892,7 +898,7 @@
   document.querySelectorAll('.cm .range').forEach((g) => g.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     span[g.dataset.range] = +b.dataset.y;
-    [...g.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); dash.draw(g.dataset.range);
+    [...g.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); dash.draw(g.dataset.range); if (g.dataset.range === 'cost') dash.draw('cost-gap');
   }));
   // 마지막 자료부터 거슬러 고른 햇수만 남긴다
   const cut = (id, pts, last) => { const n = span[id]; if (!n || !pts.length) return pts; const from = d3.utcYear.offset(last || pts[pts.length - 1].x, -n); return pts.filter((p) => p.x >= from); };
@@ -1113,11 +1119,23 @@
 
   window.CM.charts = { tsLines };
 
+  // 네 지수가 거의 같이 올라 한 줄로 겹치므로, 전체 지수 한 줄과 전체 대비 차이로 나눠 그린다
+  const costPts = (f) => cut('cost', dash.data('cost_index_monthly').data.filter((r) => r.all).map((r) => ({ x: ym(r.month), y: f(r) })));
+  const costSide = (el) => (el.clientWidth > 560 ? { l: 48, r: 160 } : { l: 48, r: 66 }); // 위아래 그래프의 연도 위치를 맞춘다
+  dash.draw('cost-now', (el) => {
+    if (waitOrFail(el, ['cost_index_monthly'])) return;
+    const p = P(), r = dash.data('cost_index_monthly').data.find((q) => q.month === p.ref), v = r && r.all ? +r.all : null;
+    el.textContent = p.y + '년 ' + p.m + '월 ' + (v == null ? '자료 없음' : f1(v) + ' · 2020년 평균(100)보다 ' + f1(Math.abs(v - 100)) + '% ' + (v >= 100 ? '높음' : '낮음'));
+  });
   dash.draw('cost', (el) => {
     if (waitOrFail(el, ['cost_index_monthly'])) return;
-    const rs = dash.data('cost_index_monthly').data;
-    const s = (k, name, i) => ({ name, color: col(i), pts: cut('cost', rs.filter((r) => r[k] !== '' && r[k] != null).map((r) => ({ x: ym(r.month), y: +r[k] }))) });
-    tsLines(el, [s('all', '건설 전체', 0), s('residential', '주거용', 1), s('nonresidential', '비주거용', 2), s('civil', '토목', 3)], { refX: ym(P().ref), endLabels: true, tipFmt: d3.format('.2f') });
+    const pts = costPts((r) => +r.all);
+    tsLines(el, [{ name: '건설 전체', color: 'var(--navy)', width: 2.5, pts, end: f1(pts[pts.length - 1].y) }], { h: 210, refX: ym(P().ref), endText: true, side: costSide(el), tipFmt: d3.format('.2f') });
+  });
+  dash.draw('cost-gap', (el) => {
+    if (waitOrFail(el, ['cost_index_monthly'])) return;
+    const s = (k, name, i) => { const pts = costPts((r) => (r[k] ? (+r[k] / +r.all - 1) * 100 : null)); return { name, color: col(i), pts, end: sg(pts[pts.length - 1].y) + '%' }; };
+    tsLines(el, [s('civil', '토목', 0), s('nonresidential', '비주거용 건물', 2), s('residential', '주거용 건물', 1)], { h: 270, refX: ym(P().ref), endText: true, side: costSide(el), zeroLine: true, unit: '%', yFmt: (v) => (v ? d3.format('+')(v) : '0') + '%', tipFmt: sg });
   });
 
   dash.draw('outlook', (el) => {
