@@ -1,7 +1,8 @@
 """KOSIS OpenAPI에서 건설시장 지표를 받아 data/*.csv로 저장한다.
 
 인증키는 환경변수 KOSIS_API_KEY에서 읽는다 (GitHub에서는 Secret으로 넣는다).
-사용: KOSIS_API_KEY=... python scripts/fetch_kosis.py
+사용: KOSIS_API_KEY=... python scripts/fetch_kosis.py          (월 자료 등 전부)
+      KOSIS_API_KEY=... python scripts/fetch_kosis.py sigungu  (시군구별 연간 건축허가)
 """
 import csv
 import collections
@@ -81,12 +82,96 @@ def area(r):
     return "전국" if r == "전국" else ("수도권" if r in CAP else "지방")
 
 
+# 시군구별 건축허가: 전국 시군구가 다 있는 한국도시통계(2021·2022년분 없음)와 도별 기본통계(해마다 있음)
+CITY = [("DT_11001N_2013_A031", "2011", "2015"), ("DT_11001N_2013_A031", "2016", "2020"), ("DT_110001_A027", "2023", END)]
+PROVINCE = [("210", "DT_21002I004_1", "경기"), ("211", "DT_211002_I006", "강원"), ("212", "DT_O17", "충북"),
+            ("213", "DT_21303_I000032", "충남"), ("214", "DT_214N_Z00018", "전북"), ("216", "DT_21603_I001005", "경북"),
+            ("217", "DT_217003N_I005", "경남"), ("218", "DT_21802_I001005", "제주")]
+# 이름이 바뀌거나 합쳐진 시군은 지금 이름으로 모아 전년과 비교되게 한다
+RENAME = {("충북", "청원군"): "청주시", ("경남", "마산시"): "창원시", ("경남", "진해시"): "창원시", ("충남", "당진군"): "당진시",
+          ("경기", "여주군"): "여주시", ("인천", "남구"): "미추홀구"}
+
+
+def fetch_sigungu(official):
+    """시군구별 연간 건축허가 연면적(㎡). official[(해, 지역)]은 국토교통부 시도 집계(㎡)로, 두 자료 중 합계가 이에 가까운 쪽을 쓴다."""
+    def total(x):  # 용도 '계'의 연면적만
+        return x["C2_NM"].strip() in ("계", "합계", "총계") and "면적" in x["ITM_NM"] and num(x)
+
+    def add(d, r, name, v):
+        if name in ("계", "합계", "총계", "전체", "남부", "북부") or name in REGION:
+            return
+        if name[-1] not in "시군구":
+            name = "본청"  # 도청·시청이 직접 허가한 몫. 시군구로 나눌 수 없다
+        name = RENAME.get((r, name), name)
+        d["대구" if name == "군위군" else r][name] += v  # 군위군은 2023년에 대구로 옮겼다
+
+    def get(j):
+        try:
+            return fetch(*j[:2], "Y", *j[2:], objL1="ALL", objL2="ALL")
+        except RuntimeError as e:  # 그 기간 자료가 없는 표 (경북은 2021년부터)
+            print("건너뜀", *j, e, file=sys.stderr)
+            return []
+
+    jobs = [("110", *c) for c in CITY] + [(o, t, a, b) for o, t, _ in PROVINCE for a, b in (("2011", "2017"), ("2018", END))]
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        got = dict(zip(jobs, pool.map(get, jobs)))
+    found = collections.defaultdict(list)
+    for tbl, a, b in CITY:
+        years = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(float)))
+        parent = {}
+        # 코드가 '시도, 그 시군구들' 순서라 바로 앞의 시도에 속한다. 끼어든 코드(A1110)는 앞 세 자리로 자리를 찾는다
+        for x in sorted(got["110", tbl, a, b], key=lambda x: (x["C1"][0], x["C1"][1:4], x["C1"])):
+            y, name = x["PRD_DE"], x["C1_NM"].strip()
+            if x["C1"][0] != "A":
+                continue
+            if name in REGION:
+                parent[y] = REGION[name]
+            if total(x):
+                add(years[y], parent[y], name, float(x["DT"]))
+        for y, d in years.items():
+            for r, v in d.items():
+                found[y, r].append(v)
+    for org, tbl, r in PROVINCE:
+        years = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(float)))
+        for a, b in (("2011", "2017"), ("2018", END)):
+            for x in got[org, tbl, a, b]:
+                if total(x):
+                    add(years[x["PRD_DE"]], r, x["C1_NM"].strip(), float(x["DT"]))
+        for y, d in years.items():
+            if d[r]:
+                found[y, r].append(d[r])
+    if not got[jobs[2]]:
+        raise RuntimeError("한국도시통계가 비어 있음")
+    rows = []
+    for (y, r), ds in sorted(found.items()):
+        o = official.get((y, r))
+        if r == "세종" or not o:
+            continue
+        best = min(ds, key=lambda d: abs(sum(d.values()) - o))
+        rows.append((y, r, "계", round(sum(best.values())), round(o)))
+        rows += [(y, r, n, round(v), "") for n, v in sorted(best.items()) if n != "본청"]
+    return rows
+
+
 def write(name, header, rows):
     with open(os.path.join(OUT, name), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)
     print(name, len(rows), "행")
+
+
+def sigungu():
+    """시군구별 건축허가 (연간). 월 자료와 따로 받아, 느리거나 실패해도 월 갱신에 지장이 없게 한다."""
+    official, months = collections.defaultdict(float), collections.Counter()
+    with open(os.path.join(OUT, "permit_start_monthly.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["permit_area"]:
+                k = r["month"][:4], r["region"]
+                official[k] += float(r["permit_area"]) * 1000
+                months[k] += 1
+    write("sigungu_permits.csv", ["year", "region", "sigungu", "area", "official"],
+          fetch_sigungu({k: v for k, v in official.items() if months[k] == 12}))
 
 
 def main():
@@ -214,6 +299,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["sigungu"]:
+        sys.exit(sigungu())
     main()
     # 모두 받은 날짜(한국시간)를 남긴다. 화면의 "받은 날"에 쓴다.
     kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
