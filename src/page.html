@@ -25,6 +25,9 @@
 .cm .since { font-size: 12px; color: var(--color-fg-muted); line-height: 1.5; margin: 6px 0 0; }
 .cm .since::before { content: "ⓘ "; }
 .cm .range { margin: 0 0 8px; } .cm .range button { font-size: 13px; padding: 5px 12px; }
+.cm .dr-ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 8px 0 10px; font-size: 13.5px; } .cm .dr-ctl select { font: inherit; font-weight: 600; padding: 7px 10px; border: 1px solid #c9d4e1; border-radius: 8px; background: #fff; color: var(--navy); }
+.cm .dr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; } @media (max-width: 900px) { .cm .dr-grid { grid-template-columns: minmax(0, 1fr); } }
+.cm .dr-warn { margin: 6px 0; padding: 8px 12px; font-size: 13px; line-height: 1.5; background: #fff6e0; border-left: 3px solid #c98a00; } .cm .dr-grid td, .cm .dr-grid th { white-space: nowrap; } .cm .dr-grid tr.on td { background: #e3edf9; }
 .cm .map-key { display: flex; margin: 6px 0 4px; max-width: 420px; } .cm .map-key span { flex: 1; font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--color-fg-muted); white-space: nowrap; } .cm .map-key i { display: block; height: 10px; margin-bottom: 4px; }
 .cm .map-sum { margin: 8px 0 4px; font-size: 14px; line-height: 1.6; } .cm .chart.map { min-height: 0; } .cm .chart.map svg { display: block; margin: 0 auto; }
 .cm .chart.map path.rg { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; } .cm .chart.map path.rg.on { stroke: var(--navy); stroke-width: 2.4; }
@@ -308,7 +311,7 @@
 
   <section class="panel" role="tabpanel" id="panel-region" aria-labelledby="tab-region" data-panel="region">
   <h2 id="sec-region">지역별 비교</h2>
-  <p class="h2sub">시도별로 선택 기간 누계를 전년 동기와 비교한 증감률을 지도에 색으로 나타냈습니다. 광주와 전남은 2026년 통합에 맞춰 합쳐서 봅니다.</p>
+  <p class="h2sub">시도별로 선택 기간 누계를 전년 동기와 비교한 증감률을 지도에 색으로 나타냈습니다. 지역을 누르면 아래에 그 안의 시군구가 펼쳐집니다. 광주와 전남은 2026년 통합에 맞춰 합쳐서 봅니다.</p>
   <div class="grid2">
     <div class="card" id="card-region-orders" data-embeddable>
       <h3>시도별 건설수주 증감률</h3>
@@ -332,6 +335,16 @@
       <p class="src">출처: 국가데이터처·국토교통부 「건축허가·착공·준공통계」 (KOSIS) · 지도 경계: 통계청·행정안전부 행정구역 경계(2026년 2월, <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">admdongkor</a> 정리)</p>
       <p class="since">KOSIS의 시도별 착공은 2011년부터 있고, 그 전은 전국 합계만 제공됩니다.</p>
     </div>
+  </div>
+  <div class="card" id="card-drill" data-embeddable>
+    <h3 id="dr-title">시군구별 건축허가 면적 증감률</h3>
+    <p class="sub">연간 연면적을 전년과 비교 · 위 지도에서 지역을 누르거나 여기서 고르세요</p>
+    <div class="dr-ctl"><label>시도 <select id="dr-region"></select></label><label>연도 <select id="dr-year"></select></label></div>
+    <p class="note">건설수주와 건축착공은 KOSIS에 시도까지만 공표됩니다. 그래서 시군구는 착공 앞 단계인 <b>건축허가 면적</b>으로 보여 주며, 위 지도의 숫자와 같은 지표가 아닙니다.</p>
+    <div class="map-key" aria-hidden="true"></div>
+    <div id="dr-body" data-draw="drill"></div>
+    <p class="src">출처: 행정안전부 「한국도시통계」, 각 도 「기본통계」의 시군별 건축허가 (KOSIS) · 지도 경계: 통계청·행정안전부 행정구역 경계(2026년 2월, <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener">admdongkor</a> 정리)</p>
+    <p class="since" id="dr-since"></p>
   </div>
 
   </section>
@@ -999,7 +1012,7 @@
     const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
     const fill = (n) => { const r = by.get(n); return r && r.v != null ? STEP[step(r.v)][1] : '#e6e9ed'; };
     const g = svg.append('g').attr('transform', `translate(0,${8 * k}) scale(${k})`), names = Object.keys(MAP.regions);
-    const paths = [], hit = (sel, n, cls = '') => { paths.push([n, sel.attr('class', 'rg' + cls).style('fill', fill(n))]); sel.on('pointermove pointerdown', (ev) => {
+    const paths = [], hit = (sel, n, cls = '') => { paths.push([n, sel.attr('class', 'rg' + cls).style('fill', fill(n))]); sel.on('click', () => drillTo(n)).on('pointermove pointerdown', (ev) => {
       const r = by.get(n), [px, py] = d3.pointer(ev, el); paths.forEach(([m, q]) => q.classed('on', m === n));
       showTip(tip, el, px, py, n + (r ? ' (' + r.area + ')' : ''), [['전년 동기 대비', r && r.v != null ? sg(r.v) + '%' : '—']].concat(r && r.v != null ? [['순위', ok.indexOf(r) + 1 + '위 / ' + ok.length + '곳']] : [], extraTip && r ? extraTip(r) : []));
     }).on('pointerleave', () => { paths.forEach(([, q]) => q.classed('on', false)); tip.style('display', 'none'); }); };
@@ -1026,6 +1039,63 @@
   [['region-orders', 'orders_yoy', curTip], ['region-start', 'start_yoy']].forEach(([n, f, tipFn]) => {
     dash.draw(n, (el) => { if (!waitOrFail(el, ['region_compare'])) koreaMap(el, regionRows(f), tipFn); });
     dash.draw(n + '-rank', (el) => { if (el.clientWidth && !waitOrFail(el, ['region_compare'])) hDiv(el, regionRows(f), tipFn); });
+  });
+  // 시도 안의 시군구 (연간 건축허가 면적). 지자체가 낸 수치라, 시군구 합계를 국토교통부 시도 집계와 견줘 걸러 낸다
+  const DRILL = null;
+  const $d = (id) => document.getElementById(id), man = (v) => f1(v / 1e4) + '만㎡';
+  let dRegion = '충남', dYear = null, dRef = null;
+  function drillData(region) {
+    const by = d3.group(dash.data('sigungu_permits').data.filter((q) => q.region === region), (q) => +q.year), years = {};
+    by.forEach((rs, y) => { const t = rs.find((q) => q.sigungu === '계'); years[y] = { total: +t.area, official: +t.official, ratio: t.area / t.official, v: new Map(rs.filter((q) => q !== t).map((q) => [q.sigungu, +q.area])) }; });
+    const bad = (y) => !years[y] || years[y].ratio > 2 || years[y].ratio < 0.5, all = Object.keys(years).map(Number), last = d3.max(all);
+    return { years, usable: d3.range(last, d3.min(all), -1).filter((y) => !bad(y) && !bad(y - 1)), skipped: d3.range(d3.min(all) + 1, last + 1).filter((y) => bad(y) || bad(y - 1)) };
+  }
+  const full = (n) => (dRegion === '광주·전남' && n.endsWith('구') ? '광주 ' + n : n); // 광주와 전남을 합쳐 보므로 자치구 앞에 광주를 붙인다
+  function drillTo(region) { dRegion = region; dYear = null; dash.draw('drill'); $d('card-drill').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  const opt = (sel, items, v) => { sel.replaceChildren(...items.map((t) => { const o = document.createElement('option'); o.value = t; o.textContent = t; return o; })); sel.value = v; };
+  $d('dr-region').addEventListener('change', (e) => { dRegion = e.target.value; dYear = null; dash.draw('drill'); });
+  $d('dr-year').addEventListener('change', (e) => { dYear = +e.target.value; dash.draw('drill'); });
+  dash.draw('drill', (el) => {
+    if (waitOrFail(el, ['sigungu_permits'])) return;
+    const ref = P().y; if (ref !== dRef) { dRef = ref; dYear = null; } // 맨 위의 기준 연도를 바꾸면 따라간다
+    opt($d('dr-region'), Object.keys(MAP.regions), dRegion);
+    const M = DRILL[dRegion], say = (t) => { const p = document.createElement('p'); p.className = 'sub'; p.textContent = t; el.replaceChildren(p); };
+    $d('dr-title').textContent = dRegion + ' 시군구별 건축허가 면적 증감률'; $d('dr-since').hidden = $d('dr-year').parentNode.hidden = !M;
+    if (!M) return say(dRegion + '은 시군구가 없는 단일 시라 더 나눠 볼 수 없습니다.');
+    const D = drillData(dRegion);
+    if (!D.usable.includes(dYear)) dYear = D.usable.find((y) => y <= ref) || D.usable[D.usable.length - 1];
+    opt($d('dr-year'), D.usable, dYear);
+    $d('dr-title').textContent = dRegion + ' 시군구별 건축허가 면적 증감률 (' + dYear + '년, 전년 대비)';
+    $d('dr-since').textContent = '시군구 자료는 1년에 한 번 나와 ' + D.usable[0] + '년이 가장 최근입니다. 시도 집계와 견줘 볼 수 있는 2011년분부터 씁니다. 작은 시군구는 큰 건물 하나로도 증감률이 크게 바뀝니다.' + (D.skipped.length ? ' ' + D.skipped.join('·') + '년은 시군구 자료가 없거나 합계가 국토교통부 집계와 2배 넘게 달라 뺐습니다.' : '');
+    const a = D.years[dYear], b = D.years[dYear - 1];
+    const rows = d3.sort(M.units.map((u) => { const cur = a.v.has(u.n) ? a.v.get(u.n) : null, prev = b.v.has(u.n) ? b.v.get(u.n) : null; return { n: u.n, cur, prev, v: cur == null ? null : window.CM.pct(cur, prev) }; }), (q) => (q.v == null ? Infinity : -q.v));
+    const by = new Map(rows.map((q) => [q.n, q])), ok = rows.filter((q) => q.v != null), up = ok.filter((q) => q.v > 0).length, dn = ok.filter((q) => q.v < 0).length;
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const sum = mk('p', 'map-sum'), all = window.CM.pct(a.official, b.official); sum.append(mk('b', '', '늘어난 곳 ' + up + ', 줄어든 곳 ' + dn), ' · ' + dRegion + ' 전체 ' + window.CM.pctTxt(all) + ' (국토교통부 시도 집계)');
+    const out = [sum], off = [dYear - 1, dYear].filter((y) => Math.abs(D.years[y].ratio - 1) > 0.2);
+    if (off.length) out.push(mk('p', 'dr-warn', off.map((y) => y + '년 시군구 합계(' + man(D.years[y].total) + ')가 국토교통부 집계(' + man(D.years[y].official) + ')').join(', ') + '와 크게 다릅니다. 일부 시군구의 원자료가 잘못되었을 수 있으니 참고로만 보세요.'));
+    const grid = mk('div', 'dr-grid'), left = mk('div', 'chart map'), right = mk('div', 'tw'); grid.append(left, right); el.replaceChildren(...out, grid);
+    // 표
+    const tb = mk('table', 'co-cmp'), th = mk('thead'), hr = mk('tr'), bd = mk('tbody'), trs = new Map(); ['시군구', '증감률', dYear + '년', dYear - 1 + '년'].forEach((t, i) => hr.append(mk('th', i ? 'num' : '', t))); th.append(hr); tb.append(th, bd); right.append(tb);
+    rows.forEach((q) => { const tr = mk('tr'), y = mk('td', 'num', window.CM.pctTxt(q.v)); window.CM.tone(y, q.v); tr.append(mk('td', '', full(q.n)), y, mk('td', 'num', q.cur == null ? '—' : man(q.cur)), mk('td', 'num', q.prev == null ? '—' : man(q.prev))); bd.append(tr); trs.set(q.n, tr); });
+    // 지도
+    const cw = left.clientWidth; if (!cw) return;
+    const k = Math.min(cw / M.w, 560 / M.h), farBox = M.far ? 104 * k : 0, top = farBox ? farBox + (M.right ? 18 : -16) : 0, w = M.w * k, h = M.h * k + 4 + top;
+    const svg = d3.select(left).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', dRegion + ' 시군구별 건축허가 면적 증감률 지도. 값은 옆의 표에 있습니다');
+    const tip = d3.select(left).append('div').attr('class', 'tip').style('display', 'none'), fill = (n) => { const q = by.get(n); return q.v == null ? '#e6e9ed' : STEP[step(q.v)][1]; }, ps = [];
+    const mark = (n) => { ps.forEach(([m, p]) => p.classed('on', m === n)); trs.forEach((tr, m) => tr.classList.toggle('on', m === n)); };
+    const hit = (p, n) => { ps.push([n, p.attr('class', 'rg').style('fill', fill(n)).style('cursor', 'default')]); p.on('pointermove pointerdown', (ev) => { const q = by.get(n), [px, py] = d3.pointer(ev, left); mark(n); showTip(tip, left, px, py, full(n), [['전년 대비', q.v == null ? '—' : sg(q.v) + '%'], [dYear + '년', q.cur == null ? '—' : man(q.cur)], [dYear - 1 + '년', q.prev == null ? '—' : man(q.prev)]]); }).on('pointerleave', () => { mark(null); tip.style('display', 'none'); }); };
+    trs.forEach((tr, n) => { tr.addEventListener('pointerenter', () => mark(n)); tr.addEventListener('pointerleave', () => mark(null)); });
+    const g = svg.append('g').attr('transform', `translate(0,${2 + top}) scale(${k})`); M.units.forEach((u) => { if (u.d) hit(g.append('path').attr('d', u.d), u.n); });
+    if (M.far) { const x0 = M.right ? w - farBox - 1 : 1, f = svg.append('g').attr('transform', `translate(${x0},1) scale(${k})`); f.append('rect').attr('class', 'isle').attr('width', 104).attr('height', 104).attr('rx', 10); M.far.forEach((u) => { const p = f.append('path').attr('transform', 'translate(7,7)').attr('d', u.d); hit(p, u.n); p.classed('isl', true); });
+      svg.append('text').attr('x', M.right ? w - 2 : x0 + farBox / 2).attr('y', farBox + 13).attr('text-anchor', M.right ? 'end' : 'middle').style('font-size', '10.5px').text(M.farName + (M.right ? ' ' + window.CM.pctTxt(by.get('울릉군').v) : '')); }
+    M.units.filter((u) => u.d).forEach((u) => {
+      const q = by.get(u.n), rad = u.r * k, y = u.y * k + 2 + top; if (rad < 9) return;
+      const t = svg.append('g').attr('class', q.v != null && [0, 5].includes(step(q.v)) ? 'inv' : null).style('paint-order', 'stroke').style('stroke', fill(u.n)).style('stroke-width', 3).style('stroke-linejoin', 'round'), two = rad >= 14;
+      const nm = t.append('text').attr('class', 'nm').attr('text-anchor', 'middle').attr('x', u.x * k).attr('y', two ? y - 1 : y + 4).style('font-size', two ? null : '10px').text(u.n);
+      if (two) t.append('text').attr('class', 'pc').attr('text-anchor', 'middle').attr('x', u.x * k).attr('y', y + 12).text(q.v == null ? '—' : sg(q.v) + '%');
+      if (nm.node().getComputedTextLength() / 2 > rad * 1.5) t.remove();
+    });
   });
   document.querySelectorAll('.map-rank').forEach((d) => d.addEventListener('toggle', () => { if (d.open) dash.draw(d.querySelector('[data-draw]').dataset.draw); }));
 

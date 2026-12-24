@@ -18,7 +18,7 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 13
+    timeout-minutes: 20
     outputs:
       ok: ${{ steps.get.outputs.ok }}
     steps:
@@ -37,6 +37,8 @@ jobs:
             echo "::warning::KOSIS 자료를 끝까지 받지 못했습니다."
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
+            # 1년에 한 번 바뀌는 자료라, 못 받으면 저장된 것을 그대로 씁니다.
+            timeout 360 python scripts/fetch_kosis.py sigungu || echo "::warning::시군구별 건축허가를 받지 못해 저장된 자료를 씁니다."
           fi
       - if: steps.get.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
