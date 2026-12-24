@@ -8,6 +8,7 @@ KOSIS 공식 통계로 건설수주·기성·건축허가·착공·공사비지�
 - `scripts/fetch_specialty.py`: 대한전문건설협회 시공능력평가 공시(2021년 이후, 전문건설업체 전체)를 받아 `data/companies/specialty.csv`로 저장. 2021~2023년은 PDF라 글자 위치로 표를 읽고 합계로 검산 (`openpyxl`, `pymupdf` 필요)
 - `scripts/lead_lag.py`: 수주와 기성의 시차 상관·단순 회귀로 기성 증감률 추정
 - `scripts/build.py`: 자료와 `src/page.html`로 `site/index.html`과 회사 자료 `site/companies.js`·`site/companies/`(종합), `site/specialty.js`·`site/specialty/`(전문)를 생성 (모두 같은 폴더에 두면 인터넷 없이도 열림)
+- `scripts/make_map.mjs`: 지역별 탭의 지도 경계 `data/korea_map.json`을 생성. 행정구역이 바뀔 때만 실행 (원본: 통계청·행정안전부 경계를 정리한 [vuski/admdongkor](https://github.com/vuski/admdongkor) 2026년 2월판, MIT)
 - `data/manual/`: API가 없는 자료(연구기관 전망). Claude 예약 작업이 매년 발표 시기(12월)에 찾아서 고쳐 올리고, 직접 고쳐도 됩니다.
 - 건설투자(한국은행 국민계정)와 주택 인허가(국토교통부)도 KOSIS에서 자동으로 받습니다.
 - `.github/workflows/update.yml`: 매월 3일·18일 자동 실행, 수동 실행도 가능
