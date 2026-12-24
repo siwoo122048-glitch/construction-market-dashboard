@@ -160,6 +160,7 @@
 .cm .co-list { margin: 12px 0; } .cm .co-list table, .cm .co-cmp, .cm .co-parts table { font-size: 13.5px; }
 .cm .co-list td, .cm .co-cmp td, .cm .co-parts td, .cm .co-list th, .cm .co-cmp th, .cm .co-parts th { white-space: nowrap; }
 .cm .co-list td small, .cm .co-cmp td small { display: block; color: #5a6675; font-size: 12px; white-space: normal; max-width: 34ch; }
+.cm .co-list .mv { margin-left: 6px; font-size: 12px; color: #5a6675; } .cm .co-list .mv.up { color: var(--good); } .cm .co-list .mv.down { color: var(--bad); }
 .cm .co-cmp { margin-top: 12px; } .cm .co-cmp i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
 .cm .card h4 { font-size: 16px; font-weight: 700; color: var(--navy); margin: 24px 0 4px; }
 .cm .co-lead { font-size: 16px; line-height: 1.7; margin: 4px 0 0; padding: 12px 16px; background: #eef4fb; border-radius: 10px; word-break: keep-all; } .cm .co-lead:empty { display: none; }
@@ -428,12 +429,6 @@
     <p class="sub" id="co-list-note"></p>
     <div class="tw"><table><thead id="co-list-h"></thead><tbody id="co-list-b"></tbody></table></div>
     <div class="co-pager"><button type="button" id="co-prev">이전</button><span id="co-page"></span><button type="button" id="co-next">다음</button></div>
-  </div>
-  <div class="card" id="card-company" data-embeddable>
-    <h3 id="co-top-title">상위 10개사 변화</h3>
-    <p class="sub" id="co-top-sub"></p>
-    <div class="legend"><span><i class="sw muted"></i>전년</span><span><i class="sw good"></i>올해 증가</span><span><i class="sw bad"></i>올해 감소</span></div>
-    <div class="chart" data-draw="company" data-label="조건에 맞는 상위 10개사의 전년과 올해 시공능력평가액 비교"></div>
     <p class="src co-src"></p>
   </div>
   </div>
@@ -1116,30 +1111,7 @@
   });
   document.querySelectorAll('.map-rank').forEach((d) => d.addEventListener('toggle', () => { if (d.open) dash.draw(d.querySelector('[data-draw]').dataset.draw); }));
 
-  // 회사별 상위 10개사 (rows: [{name, a: 전년, b: 올해, ra, rb}], 값은 이미 unit 단위)
-  function dumbbell(el, rows, unit, yb) {
-    const rowH = 28, h = rows.length * rowH + 28;
-    const { svg, tip, w } = frame(el, h);
-    const lw = textW(svg, rows.map((r) => r.rb + '. ' + r.name)) + 12;
-    const rw = textW(svg, ['▲ 2계단'].concat(rows.map((d) => '▲ ' + Math.abs(d.ra - d.rb) + '계단'))) + 14;
-    const m = { t: 4, r: rw, b: 24, l: lw };
-    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.a, r.b))]).nice().range([m.l, w - m.r - 46]);
-    const y = d3.scaleBand().domain(rows.map((r) => r.name)).range([m.t, h - m.b]).padding(0.3);
-    const cy = (d) => y(d.name) + y.bandwidth() / 2;
-    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 70))).tickSize(-(h - m.t - m.b)).tickFormat(f0));
-    svg.append('g').selectAll('text').data(rows).join('text').attr('x', m.l - 8).attr('y', (d) => cy(d) + 4).attr('text-anchor', 'end').text((d) => d.rb + '. ' + d.name);
-    svg.append('g').selectAll('line').data(rows).join('line').attr('x1', (d) => x(d.a)).attr('x2', (d) => x(d.b)).attr('y1', cy).attr('y2', cy).style('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 2);
-    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.a)).attr('cy', cy).attr('r', 5).style('fill', 'var(--cds-chart-muted)');
-    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.b)).attr('cy', cy).attr('r', 6).style('fill', (d) => (d.b >= d.a ? GOOD : BAD)).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
-    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'vlab').attr('x', (d) => x(Math.max(d.a, d.b)) + 10).attr('y', (d) => cy(d) + 4).text((d) => f1(d.b));
-    svg.append('g').selectAll('text').data(rows).join('text').attr('x', w - m.r + 8).attr('y', (d) => cy(d) + 4)
-      .style('fill', (d) => (d.ra > d.rb ? GOOD : d.ra < d.rb ? BAD : null))
-      .text((d) => (d.ra > d.rb ? '▲ ' + (d.ra - d.rb) + '계단' : d.ra < d.rb ? '▼ ' + (d.rb - d.ra) + '계단' : '유지'));
-    svg.append('g').selectAll('rect').data(rows).join('rect').attr('fill', 'transparent').attr('x', 0).attr('width', w).attr('y', (d) => y(d.name) - y.step() * y.padding() / 2).attr('height', y.step())
-      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); showTip(tip, el, px, py, d.name, [[yb + '년', f1(d.b) + unit + ' (' + d.rb + '위)'], [(yb - 1) + '년', f1(d.a) + unit + ' (' + d.ra + '위)'], ['변화', sg((d.b / d.a - 1) * 100) + '%']]); })
-      .on('pointerleave', () => tip.style('display', 'none'));
-  }
-  window.CM.charts = { tsLines, dumbbell };
+  window.CM.charts = { tsLines };
 
   dash.draw('cost', (el) => {
     if (waitOrFail(el, ['cost_index_monthly'])) return;
@@ -1262,6 +1234,8 @@
   function small(c, t) { const e = document.createElement('small'); e.textContent = t; c.appendChild(e); }
   function head(id, hs) { const tr = document.createElement('tr'); hs.forEach(([t, n]) => { const h = document.createElement('th'); h.textContent = t; h.scope = 'col'; if (n) h.className = 'num'; tr.appendChild(h); }); $(id).replaceChildren(tr); }
   function yoyCell(tr, v) { tone(cell(tr, pctTxt(v), 'num'), v); }
+  // 전년 공시 대비 순위 변화. 전년에 없던 회사는 null
+  const rankMove = (l) => (l.rank[N - 1] == null ? null : l.rank[N - 1] - l.rank[N]);
   const licOf = (c, f) => (f === '' ? c.main : c.ls.find((l) => l.f === +f));
   const say = (t) => { $('co-msg').textContent = t; };
 
@@ -1301,8 +1275,8 @@
       cell(tr, money(v[N]), 'num');
       yoyCell(tr, pct(v[N], v[N - 1]));
       const g = f >= 0 && f < N ? pct(v[N], v[f]) : null, gc = cell(tr, pctTxt(g), 'num'); tone(gc, g); if (g != null) small(gc, Y[f] + '년부터');
-      const r = l.rank, d = r[N - 1] == null ? 0 : r[N - 1] - r[N], rc = cell(tr, f0(r[N]) + '위', 'num');
-      small(rc, r[N - 1] == null ? '새로 공시' : d ? (d > 0 ? '▲ ' : '▼ ') + f0(Math.abs(d)) + '계단' : '유지');
+      const d = rankMove(l), rc = cell(tr, f0(l.rank[N]) + '위', 'num');
+      small(rc, d == null ? '새로 공시' : d ? (d > 0 ? '▲ ' : '▼ ') + f0(Math.abs(d)) + '계단' : '유지');
       cell(tr, money(l.work[N]), 'num'); yoyCell(tr, pct(l.work[N], l.work[N - 1]));
       cell(tr, l.parts[4] == null ? '—' : f0(l.parts[4]) + '명', 'num');
       const t2 = document.createElement('tr'); cell(t2, label(c)); cell(t2, FIELD[l.f]);
@@ -1452,10 +1426,12 @@
     const fn = F === '' ? '모든 업종' : FIELD[+F] + K.suffix, cond = [fn].concat(pt === '' ? [] : K.parts[+F][+pt], sz === '' ? [] : SIZE[+sz][0], rg === '' ? [] : rg + ' 본사').join(' · ');
     $('co-list-sub').textContent = y + '년 공시 ' + K.name + ' ' + f0(listed.length) + '곳을 업종, 규모, 본사 지역으로 나눠 봅니다.';
     $('co-list-title').textContent = cond + ': ' + f0(rows.length) + '곳';
-    $('co-list-note').textContent = (F === '' ? '회사마다 평가액이 가장 큰 업종을 기준으로 보여줍니다. ' : '') + (pt === '' ? '' : '평가액과 순위는 ' + FIELD[+F] + ' 업종 전체 기준입니다. ') + (growth ? '증감률 정렬은 전년 평가액이 ' + K.minT + ' 이상인 회사만 보여줍니다. ' : '') + '비교 버튼을 누르면 위 그래프에 추가됩니다.';
+    $('co-list-note').textContent = (F === '' ? '회사마다 평가액이 가장 큰 업종을 기준으로 보여줍니다. ' : '') + (pt === '' ? '' : '평가액과 순위는 ' + FIELD[+F] + ' 업종 전체 기준입니다. ') + (growth ? '증감률 정렬은 전년 평가액이 ' + K.minT + ' 이상인 회사만 보여줍니다. ' : '') + '순위 옆 ▲▼는 전년 공시보다 오르거나 내린 계단 수이고, 신규는 전년 공시에 없던 곳입니다. 비교 버튼을 누르면 위 그래프에 추가됩니다.';
     head('co-list-h', [['업종 순위'], ['회사'], ['본사'], [y + '년 평가액', 1], ['전년 대비', 1], [(y - 1) + '년 공사실적', 1], ['보유 기술인', 1], ['']]);
     $('co-list-b').replaceChildren(...rows.slice(page * PER, (page + 1) * PER).map((r) => {
-      const tr = document.createElement('tr'); cell(tr, (F === '' ? FIELD[r.l.f] + ' ' : '') + f0(r.l.rank[N]) + '위');
+      const tr = document.createElement('tr'), d = rankMove(r.l), m = document.createElement('span');
+      m.className = 'mv' + (d > 0 ? ' up' : d < 0 ? ' down' : ''); m.textContent = d == null ? '신규' : d ? (d > 0 ? '▲' : '▼') + f0(Math.abs(d)) : '유지';
+      cell(tr, (F === '' ? FIELD[r.l.f] + ' ' : '') + f0(r.l.rank[N]) + '위').append(m);
       const n = cell(tr, r.c.name); const o = r.c.ls.filter((l) => l !== r.l && l.last === N); if (o.length) small(n, '다른 업종: ' + FIELD[o[0].f] + (o.length > 1 ? ` 외 ${o.length - 1}개` : ''));
       cell(tr, r.c.region); cell(tr, money(r.v), 'num'); yoyCell(tr, r.g); cell(tr, money(r.l.work[N]), 'num'); cell(tr, r.l.parts[4] == null ? '—' : f0(r.l.parts[4]) + '명', 'num');
       const on = picks.some((p) => p.c === r.c), b = document.createElement('button'); b.type = 'button'; b.className = 'co-add'; b.textContent = on ? '비교 중' : '비교'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', r.c.name + (on ? ' 비교에서 빼기' : ' 비교에 추가'));
@@ -1463,18 +1439,7 @@
       cell(tr, '', 'num').appendChild(b); return tr;
     }));
     $('co-page').textContent = f0(page + 1) + ' / ' + f0(pages) + '쪽'; $('co-prev').disabled = page === 0; $('co-next').disabled = page >= pages - 1;
-    $('co-top-title').textContent = cond + ' 상위 10개사: ' + (y - 1) + '년 → ' + y + '년';
-    top10 = F === '' ? [] : d3.sort(sel.filter((r) => r.v > 0 && r.l.value[N - 1] != null), (r) => -r.v).slice(0, 10);
-    dash.draw('company');
   }
-  let top10 = [];
-  dash.draw('company', (el) => {
-    if (!all || !el.clientWidth) return;
-    $('card-company').hidden = !top10.length; if (!top10.length) return;
-    const [div, unit] = unitOf(d3.max(top10, (r) => Math.max(r.v, r.l.value[N - 1])));
-    $('co-top-sub').textContent = unit + ' · 점 사이 선이 1년간 변화 · 오른쪽은 업종 순위 변화';
-    charts.dumbbell(el, top10.map((r) => ({ name: r.c.name + (top10.some((o) => o !== r && o.c.name === r.c.name) ? ' (' + r.c.region + ')' : ''), a: r.l.value[N - 1] / div, b: r.v / div, ra: r.l.rank[N - 1], rb: r.l.rank[N] })), unit, Y[N]);
-  });
   function dist(id, cats, base, of, ctl) {
     const total = d3.sum(base, (r) => r.v), g = d3.rollup(base, (a) => [a.length, d3.sum(a, (r) => r.v)], of), mx = d3.max(g.values(), (v) => v[1]) || 1;
     $(id).replaceChildren(...cats.map(([name, v]) => {
