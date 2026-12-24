@@ -98,6 +98,7 @@ def main():
             f"원자료는 KOSIS OpenAPI로 {today.year}년 {today.month}월 {today.day}일에 자동으로 받았습니다. 매달 자동으로 새로 받습니다.")
     full = json.load(open(os.path.join(DATA, "lead_lag.json"), encoding="utf-8"))["full"]
     s = sub(s, "시차는 22개월, 상관계수는 0.55", f"시차는 {full['lag']}개월, 상관계수는 {full['corr']:.2f}")
+    s = sub(s, "const MAP = null;", "const MAP = " + open(os.path.join(DATA, "korea_map.json"), encoding="utf-8").read().strip() + ";")
     s = sub(s, "const LATEST = '2026-10';", f"const LATEST = '{latest}';")
     s = sub(s, "let y = +(p.ref_year || 2026), m = +(p.ref_month || 10);", f"let y = +(p.ref_year || {ly}), m = +(p.ref_month || {lm});")
     s = sub(s, "if (ref > LATEST) { ref = LATEST; y = 2026; m = 10; }", f"if (ref > LATEST) {{ ref = LATEST; y = {ly}; m = {lm}; }}")
