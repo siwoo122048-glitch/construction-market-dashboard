@@ -158,6 +158,10 @@ def parse_pdf(year, field, blob):
             # 대표자가 여럿이면 이름이 소재지 칸까지 이어져 "이경수전남"처럼 붙는다
             if not text[2] and text[1][-2:] in REGIONS:
                 text[1], text[2] = text[1][:-2], text[1][-2:]
+            # 숫자가 통째로 한 칸씩 오른쪽으로 밀려 찍힌 행은 되돌린다 (보유 기술인은 표 밖으로 나가 있다)
+            if c[5] is None and c[11] is None and None not in c[6:11] and c[6] and c[6] == sum(c[7:11]):
+                right = [w for w in p if w[0] > edges[6] and re.fullmatch(r"[\d,]+", w[4]) and abs((w[1] + w[3]) / 2 - a[0]) < 5]
+                c[5:] = c[6:11] + [None] + [int(right[0][4].replace(",", "")) if right else None]
             # 긴 등록번호가 총액 칸을 덮은 행은 항목 합계로 채운다
             if c[5] is None and None not in c[6:10]:
                 c[5] = max(0, sum(c[6:10]))
